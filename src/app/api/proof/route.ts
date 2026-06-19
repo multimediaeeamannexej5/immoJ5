@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server'
 import { createClient }      from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 
+// Cette route lit des paramètres de requête (?id=) et authentifie l'utilisateur :
+// elle est forcément dynamique (rendue à chaque requête). On le déclare
+// explicitement pour éviter l'avertissement « Dynamic server usage » au build.
+export const dynamic = 'force-dynamic'
+
 /**
  * GET /api/proof?id=<donation_id>
  *

@@ -149,7 +149,7 @@ export default function RegisterPage() {
             <option value="" disabled>Choisir votre affiliation…</option>
             <option value="centrale">Église Centrale</option>
             <option value="j5">Annexe J5</option>
-            <option value="diaspora">Diaspora</option>
+            <option value="diaspora">Diaspora et autres</option>
           </select>
         </div>
 
