@@ -10,7 +10,7 @@ export default function Footer() {
           {/* Brand */}
           <div>
             <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-9 h-9 rounded-lg bg-white p-0.5 shadow-sm overflow-hidden flex-shrink-0">
+              <div className="w-9 h-9 bg-white p-0.5 shadow-sm overflow-hidden flex-shrink-0">
                 <Image
                   src="/images/logo_eeam.jpg"
                   alt="EEAM"

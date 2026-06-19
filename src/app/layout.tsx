@@ -52,15 +52,9 @@ export const metadata: Metadata = {
     description: DEFAULT_DESC,
     images: [
       {
-        url:    '/images/J5.png',
-        width:  1200,
-        height: 630,
-        alt:    'EEAM Annexe J5 — Projet Immobilier',
-      },
-      {
         url:    '/images/logo_eeam.jpg',
-        width:  400,
-        height: 400,
+        width:  1080,
+        height: 1080,
         alt:    'Logo EEAM Annexe J5',
       },
     ],
@@ -68,10 +62,10 @@ export const metadata: Metadata = {
 
   // ── Twitter / X ────────────────────────────────────────────────────────────
   twitter: {
-    card:        'summary_large_image',
+    card:        'summary',
     title:       DEFAULT_TITLE,
     description: DEFAULT_DESC,
-    images:      ['/images/J5.png'],
+    images:      ['/images/logo_eeam.jpg'],
   },
 
   // ── Icônes ─────────────────────────────────────────────────────────────────

@@ -55,7 +55,7 @@ export default function Navbar() {
 
           {/* Logo EEAM */}
           <Link href="/" className="flex items-center gap-2.5 group flex-shrink-0">
-            <div className="w-9 h-9 rounded-lg bg-white p-0.5 shadow-sm overflow-hidden">
+            <div className="w-9 h-9 bg-white p-0.5 shadow-sm overflow-hidden">
               <Image
                 src="/images/logo_eeam.jpg"
                 alt="EEAM"

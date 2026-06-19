@@ -56,14 +56,29 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Accès refusé.' }, { status: 403 })
     }
 
-    /* ── Récupérer l'URL stockée du reçu ─────────────────────── */
+    /* ── Récupérer l'URL stockée du reçu ───────────────────────
+     * On cherche d'abord dans les dons membres, puis dans les
+     * dons sans compte (anonymous_donations).
+     * ─────────────────────────────────────────────────────────── */
+    let proofUrl: string | null = null
+
     const { data: donation } = await adminClient
       .from('donations')
       .select('proof_url')
       .eq('id', donationId)
-      .single()
+      .maybeSingle()
+    proofUrl = donation?.proof_url ?? null
 
-    if (!donation?.proof_url) {
+    if (!proofUrl) {
+      const { data: anon } = await adminClient
+        .from('anonymous_donations')
+        .select('proof_url')
+        .eq('id', donationId)
+        .maybeSingle()
+      proofUrl = anon?.proof_url ?? null
+    }
+
+    if (!proofUrl) {
       return NextResponse.json({ error: 'Reçu introuvable.' }, { status: 404 })
     }
 
@@ -72,7 +87,7 @@ export async function GET(request: Request) {
      * https://<ref>.supabase.co/storage/v1/object/public/donation-proofs/monthly/xxx.jpg
      * On extrait la partie après "/object/public/donation-proofs/"
      * ─────────────────────────────────────────────────────────── */
-    const urlObj = new URL(donation.proof_url)
+    const urlObj = new URL(proofUrl)
     const marker = `/object/public/${BUCKET}/`
     const idx    = urlObj.pathname.indexOf(marker)
     if (idx === -1) {

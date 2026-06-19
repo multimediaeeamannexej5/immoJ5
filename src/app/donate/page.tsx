@@ -1,14 +1,24 @@
-import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import FirstTimeDonor from './FirstTimeDonor'
 import MonthlyPayment from './MonthlyPayment'
+import DonateEntry from '@/components/donate/DonateEntry'
 
 export default async function DonatePage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/auth/login')
+
+  // Visiteur non connecté → choix : don sans compte ou connexion
+  if (!user) {
+    return (
+      <main className="bg-[var(--bg-base)] min-h-screen">
+        <Navbar />
+        <DonateEntry />
+        <Footer />
+      </main>
+    )
+  }
 
   // Packs actifs
   const { data: packs } = await supabase

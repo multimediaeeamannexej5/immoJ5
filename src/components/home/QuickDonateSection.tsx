@@ -1,55 +1,15 @@
 'use client'
 
 import { useState, useRef } from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
 import {
-  Heart, ArrowRight, Phone, CreditCard, Info,
+  Heart, ArrowRight, CreditCard,
   UserPlus, X, Upload, CheckCircle2, Loader2,
 } from 'lucide-react'
 import { submitAnonymousDonation } from '@/app/donate/anonymousActions'
 import { PAYMENT_METHOD_LABELS } from '@/lib/utils'
 import { convertHeicIfNeeded } from '@/lib/convertHeic'
-
-/* ── Responsables par zone ─────────────────────────────────────────── */
-const CONTACTS = [
-  {
-    name:     'Boris ABALO',
-    category: 'Église Centrale',
-    image:    '/images/paroisse1.png',
-    phone:    '+212 691-052394',
-    badgeBg:  'bg-[var(--bg-base)]',
-    badgeTx:  'text-[var(--tx-4)]',
-    cardColor:'text-[var(--tx-4)] bg-[var(--bg-base)]',
-  },
-  {
-    name:     'Michelle LAKPA',
-    category: 'Église Centrale',
-    image:    '/images/paroisse2.png',
-    phone:    '+212 634-904551',
-    badgeBg:  'bg-[var(--bg-base)]',
-    badgeTx:  'text-[var(--tx-4)]',
-    cardColor:'text-[var(--tx-4)] bg-[var(--bg-base)]',
-  },
-  {
-    name:     'Edgar LADISLAS',
-    category: 'Annexe J5',
-    image:    '/images/J5.png',
-    phone:    '+212 695-723410',
-    badgeBg:  'bg-accent/10',
-    badgeTx:  'text-accent',
-    cardColor:'text-accent bg-accent/10',
-  },
-  {
-    name:     'Vanne NKOY',
-    category: 'Diaspora',
-    image:    '/images/Diaspora.png',
-    phone:    '+212 673-623053',
-    badgeBg:  'bg-blue-500/10',
-    badgeTx:  'text-blue-400',
-    cardColor:'text-blue-400 bg-blue-500/10',
-  },
-] as const
+import PaymentContacts from '@/components/donate/PaymentContacts'
 
 const PAYMENT_METHODS = Object.entries(PAYMENT_METHOD_LABELS)
 const PRESETS = [200, 500, 1000, 2000, 5000]
@@ -218,41 +178,13 @@ export default function QuickDonateSection() {
                     Don de <span className="text-accent">{finalAmount.toLocaleString('fr-FR')} MAD</span>
                   </h3>
                   <p className="text-[var(--tx-4)] text-xs mt-0.5">
-                    Contactez le responsable de votre zone pour effectuer le paiement
+                    Effectuez le paiement avec les coordonnées ci-dessous
                   </p>
                 </div>
               </div>
 
-              {/* Bannière info */}
-              <div className="flex items-start gap-2 p-3 rounded-xl bg-accent/5 border border-accent/15 mb-5">
-                <Info className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
-                <p className="text-[var(--tx-3)] text-xs leading-relaxed">
-                  Contactez directement le responsable de votre zone ci-dessous.
-                  Les références bancaires complètes pour les virements seront disponibles prochainement.
-                </p>
-              </div>
-
-              {/* Grille responsables */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-                {CONTACTS.map(c => (
-                  <div key={c.name}
-                    className="bg-[var(--bg-card)] border border-[var(--bd)] rounded-xl overflow-hidden hover:border-accent/30 transition-colors group">
-                    <div className={`px-2 py-1 text-xs font-semibold text-center border-b border-[var(--bd)] ${c.cardColor}`}>
-                      {c.category}
-                    </div>
-                    <div className="p-2.5">
-                      <Image src={c.image} alt={c.name} width={300} height={150} className="w-full h-auto rounded-lg" />
-                    </div>
-                    <div className="px-2.5 pb-2.5 text-center">
-                      <p className="text-[var(--tx-1)] text-xs font-bold leading-tight mb-1.5">{c.name}</p>
-                      <a href={`tel:${c.phone.replace(/[\s-]/g, '')}`}
-                        className="inline-flex items-center justify-center gap-1 w-full py-1.5 rounded-lg bg-accent/10 border border-accent/20 text-accent text-xs font-medium hover:bg-accent/20 transition-colors">
-                        <Phone className="w-3 h-3" />Appeler
-                      </a>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              {/* Infos de paiement (RIB + contact) */}
+              <PaymentContacts />
 
               {/* Séparateur + deux CTA */}
               <div className="pt-4 border-t border-[var(--bd)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -341,33 +273,8 @@ export default function QuickDonateSection() {
                     </div>
                   )}
 
-                  {/* À qui envoyer */}
-                  <div>
-                    <p className="text-sm font-medium text-[var(--tx-2)] mb-2">
-                      À qui envoyer le paiement
-                    </p>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {CONTACTS.map(c => (
-                        <div key={c.name}
-                          className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl overflow-hidden hover:border-accent/25 transition-colors">
-                          <div className={`px-2 py-0.5 text-xs font-semibold text-center border-b border-[var(--bd)] ${c.badgeBg} ${c.badgeTx}`}>
-                            {c.category}
-                          </div>
-                          <div className="p-1.5">
-                            <Image src={c.image} alt={c.name} width={300} height={150}
-                              className="w-full h-auto rounded-lg" />
-                          </div>
-                          <div className="px-2 pb-2 text-center">
-                            <p className="text-[var(--tx-1)] text-xs font-bold leading-tight mb-1.5">{c.name}</p>
-                            <a href={`tel:${c.phone.replace(/[\s-]/g, '')}`}
-                              className="inline-flex items-center justify-center gap-1 w-full py-1 rounded-lg bg-accent/10 border border-accent/20 text-accent text-xs font-medium hover:bg-accent/20 transition-colors">
-                              <Phone className="w-3 h-3" />Appeler
-                            </a>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                  {/* Infos de paiement (RIB + contact) */}
+                  <PaymentContacts />
 
                   {/* Mode de paiement */}
                   <div>

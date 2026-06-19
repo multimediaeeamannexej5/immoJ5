@@ -1,84 +1,112 @@
-import Image from 'next/image'
-import { Phone } from 'lucide-react'
+'use client'
 
-const CONTACTS = [
-  {
-    name:     'Boris ABALO',
-    category: 'Église Centrale',
-    image:    '/images/paroisse1.png',
-    phone:    '+212 691-052394',
-    colorBg:  'bg-[var(--bg-base)]',
-    colorTx:  'text-[var(--tx-4)]',
-  },
-  {
-    name:     'Michelle LAKPA',
-    category: 'Église Centrale',
-    image:    '/images/paroisse2.png',
-    phone:    '+212 634-904551',
-    colorBg:  'bg-[var(--bg-base)]',
-    colorTx:  'text-[var(--tx-4)]',
-  },
-  {
-    name:     'Edgar LADISLAS',
-    category: 'Annexe J5',
-    image:    '/images/J5.png',
-    phone:    '+212 695-723410',
-    colorBg:  'bg-accent/10',
-    colorTx:  'text-accent',
-  },
-  {
-    name:     'Vanne NKOY',
-    category: 'Diaspora',
-    image:    '/images/Diaspora.png',
-    phone:    '+212 673-623053',
-    colorBg:  'bg-blue-500/10',
-    colorTx:  'text-blue-400',
-  },
-] as const
+import { useState } from 'react'
+import { Building2, Phone, MapPin, User, Copy, Check } from 'lucide-react'
+
+/* ── Coordonnées bancaires (virement) ──────────────────────────────── */
+const BANK = {
+  accountName: 'Église évangélique au Maroc',
+  rib:         '022 810 000 016 00 135668 97 23',
+} as const
+
+/* ── Contact unique (Western Union, Cash Plus, espèces, etc.) ──────── */
+const CASH_CONTACT = {
+  fullName: 'Lakpa Michelle Christèle Gabrielle',
+  phone:    '+212 634-904551',
+  address:  'Rabat, Maroc',
+} as const
 
 export default function PaymentContacts() {
+  const [copied, setCopied] = useState(false)
+
+  async function copyRib() {
+    try {
+      await navigator.clipboard.writeText(BANK.rib.replace(/\s/g, ''))
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      /* presse-papier indisponible — on ignore silencieusement */
+    }
+  }
+
   return (
     <div className="mb-5">
       <label className="block text-sm font-medium text-[var(--tx-2)] mb-3">
-        À qui envoyer le paiement
+        Informations de paiement
       </label>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        {CONTACTS.map(c => (
-          <div
-            key={c.name}
-            className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl overflow-hidden hover:border-accent/25 transition-colors"
-          >
-            {/* Badge zone */}
-            <div className={`px-2 py-0.5 text-xs font-semibold text-center border-b border-[var(--bd)] ${c.colorBg} ${c.colorTx}`}>
-              {c.category}
-            </div>
 
-            {/* Photo */}
-            <div className="p-1.5">
-              <Image
-                src={c.image}
-                alt={c.name}
-                width={300}
-                height={150}
-                className="w-full h-auto rounded-lg"
-              />
-            </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
-            {/* Nom + appel */}
-            <div className="px-2 pb-2 text-center">
-              <p className="text-[var(--tx-1)] text-xs font-bold leading-tight mb-1.5">
-                {c.name}
-              </p>
-              <a
-                href={`tel:${c.phone.replace(/[\s-]/g, '')}`}
-                className="inline-flex items-center justify-center gap-1 w-full py-1 rounded-lg bg-accent/10 border border-accent/20 text-accent text-xs font-medium hover:bg-accent/20 transition-colors"
-              >
-                <Phone className="w-3 h-3" />
-                Appeler
-              </a>
+        {/* ── Virement bancaire ──────────────────────────────────────── */}
+        <div className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="w-8 h-8 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center flex-shrink-0">
+              <Building2 className="w-4 h-4 text-accent" />
+            </div>
+            <p className="text-[var(--tx-1)] text-sm font-semibold leading-tight">
+              Virement bancaire
+            </p>
+          </div>
+
+          <div className="space-y-2.5 text-sm">
+            <div>
+              <p className="text-[var(--tx-4)] text-xs">Nom du compte bancaire</p>
+              <p className="text-[var(--tx-1)] font-medium">{BANK.accountName}</p>
+            </div>
+            <div>
+              <p className="text-[var(--tx-4)] text-xs mb-1">N° RIB</p>
+              <div className="flex items-center gap-2">
+                <span className="text-[var(--tx-1)] font-mono font-semibold tracking-wide break-all">
+                  {BANK.rib}
+                </span>
+                <button
+                  type="button"
+                  onClick={copyRib}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-accent/10 border border-accent/20 text-accent text-xs font-medium hover:bg-accent/20 transition-colors flex-shrink-0"
+                >
+                  {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  {copied ? 'Copié' : 'Copier'}
+                </button>
+              </div>
             </div>
           </div>
-        ))}
+        </div>
+
+        {/* ── Western Union / Cash Plus / espèces ────────────────────── */}
+        <div className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="w-8 h-8 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center flex-shrink-0">
+              <User className="w-4 h-4 text-accent" />
+            </div>
+            <div className="leading-tight">
+              <p className="text-[var(--tx-1)] text-sm font-semibold">
+                Western Union, Cash Plus, espèces…
+              </p>
+              <p className="text-[var(--tx-4)] text-xs mt-0.5">
+                Contact pour tout autre mode de paiement
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-2.5 text-sm">
+            <div>
+              <p className="text-[var(--tx-4)] text-xs">Nom complet</p>
+              <p className="text-[var(--tx-1)] font-medium">{CASH_CONTACT.fullName}</p>
+            </div>
+            <a
+              href={`tel:${CASH_CONTACT.phone.replace(/[\s-]/g, '')}`}
+              className="flex items-center gap-2 text-[var(--tx-1)] font-medium hover:text-accent transition-colors"
+            >
+              <Phone className="w-3.5 h-3.5 text-accent flex-shrink-0" />
+              {CASH_CONTACT.phone}
+            </a>
+            <div className="flex items-center gap-2 text-[var(--tx-1)]">
+              <MapPin className="w-3.5 h-3.5 text-accent flex-shrink-0" />
+              {CASH_CONTACT.address}
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   )

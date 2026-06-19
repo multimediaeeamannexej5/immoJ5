@@ -1,18 +1,50 @@
-import nodemailer from 'nodemailer'
+import { google } from 'googleapis'
 
-// ── Transport Gmail ────────────────────────────────────────────────────────
-const transporter = nodemailer.createTransport({
-  host:   'smtp.gmail.com',
-  port:   465,
-  secure: true, // SSL direct (évite STARTTLS bloqué par certains réseaux)
-  auth: {
-    user: process.env.GMAIL_USER,
-    pass: process.env.GMAIL_APP_PASSWORD,
-  },
-})
+// ── Envoi via l'API Gmail (HTTP) ────────────────────────────────────────────
+// On utilise l'API REST Gmail (et non le SMTP) car les hébergeurs serverless
+// comme Vercel bloquent les ports SMTP sortants (465/587). L'API HTTP passe,
+// et l'email part réellement depuis le compte Gmail (excellente délivrabilité).
+//
+// Variables requises (OAuth2) : GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET,
+// GMAIL_REFRESH_TOKEN. Voir scripts/get-gmail-token.mjs pour les générer.
+const oauth2 = new google.auth.OAuth2(
+  process.env.GMAIL_CLIENT_ID,
+  process.env.GMAIL_CLIENT_SECRET,
+)
+oauth2.setCredentials({ refresh_token: process.env.GMAIL_REFRESH_TOKEN })
+const gmail = google.gmail({ version: 'v1', auth: oauth2 })
 
 const FROM = `EEAM Annexe J5 <${process.env.GMAIL_USER}>`
 const SITE  = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
+
+// Construit un message MIME (HTML, UTF-8) encodé en base64url pour l'API Gmail.
+function buildRawEmail(opts: { from: string; to: string; subject: string; html: string }): string {
+  const subject = `=?UTF-8?B?${Buffer.from(opts.subject, 'utf8').toString('base64')}?=`
+  const body = Buffer.from(opts.html, 'utf8').toString('base64').replace(/(.{76})/g, '$1\r\n')
+  const message = [
+    `From: ${opts.from}`,
+    `To: ${opts.to}`,
+    `Subject: ${subject}`,
+    'MIME-Version: 1.0',
+    'Content-Type: text/html; charset="UTF-8"',
+    'Content-Transfer-Encoding: base64',
+    '',
+    body,
+  ].join('\r\n')
+  return Buffer.from(message, 'utf8').toString('base64')
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+// Envoie un email HTML via l'API Gmail (remplace transporter.sendMail).
+async function sendViaGmail(opts: { from?: string; to: string; subject: string; html: string }) {
+  const raw = buildRawEmail({
+    from:    opts.from ?? FROM,
+    to:      opts.to,
+    subject: opts.subject,
+    html:    opts.html,
+  })
+  await gmail.users.messages.send({ userId: 'me', requestBody: { raw } })
+}
 
 // ── Styles communs ─────────────────────────────────────────────────────────
 const emailWrapper = (content: string) => `
@@ -102,7 +134,7 @@ export async function sendPaymentConfirmationEmail({
     </p>
   `)
 
-  await transporter.sendMail({
+  await sendViaGmail({
     from:    FROM,
     to:      toEmail,
     subject: `✓ Don de ${formatted} confirmé — EEAM Annexe J5`,
@@ -146,7 +178,7 @@ export async function sendMonthlyReminderEmail({
     </p>
   `)
 
-  await transporter.sendMail({
+  await sendViaGmail({
     from:    FROM,
     to:      toEmail,
     subject: `Rappel don mensuel — ${month} — EEAM Annexe J5`,
@@ -185,7 +217,7 @@ export async function sendWelcomeEmail({
     </p>
   `)
 
-  await transporter.sendMail({
+  await sendViaGmail({
     from:    FROM,
     to:      toEmail,
     subject: '🙏 Bienvenue sur la plateforme EEAM Annexe J5',
@@ -231,7 +263,7 @@ export async function sendRejectionEmail({
     </p>
   `)
 
-  await transporter.sendMail({
+  await sendViaGmail({
     from:    FROM,
     to:      toEmail,
     subject: `⚠️ Votre paiement de ${formatted} n'a pas été validé — EEAM Annexe J5`,
@@ -275,7 +307,7 @@ export async function sendOverdueEmail({
     </p>
   `)
 
-  await transporter.sendMail({
+  await sendViaGmail({
     from:    FROM,
     to:      toEmail,
     subject: `⏰ Paiement en retard — EEAM Annexe J5`,
@@ -319,7 +351,7 @@ export async function sendCompletionEmail({
     </p>
   `)
 
-  await transporter.sendMail({
+  await sendViaGmail({
     from:    FROM,
     to:      toEmail,
     subject: `🎉 Engagement complété — Merci ${donorName} ! — EEAM Annexe J5`,
@@ -358,7 +390,7 @@ export async function send2FACodeEmail({
     </p>
   `)
 
-  await transporter.sendMail({
+  await sendViaGmail({
     from:    FROM,
     to:      toEmail,
     subject: `🔐 Votre code de connexion : ${code} — EEAM Annexe J5`,
@@ -371,8 +403,11 @@ export async function send2FACodeEmail({
 // ══════════════════════════════════════════════════════════════════════════
 export async function verifyEmailConnection(): Promise<boolean> {
   try {
-    await transporter.verify()
-    return true
+    // On vérifie juste que le refresh token permet d'obtenir un access token.
+    // (getProfile exigerait un scope de lecture qu'on n'accorde pas ; le scope
+    //  gmail.send suffit pour l'envoi.)
+    const { token } = await oauth2.getAccessToken()
+    return !!token
   } catch {
     return false
   }

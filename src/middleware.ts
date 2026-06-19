@@ -31,7 +31,8 @@ export async function middleware(request: NextRequest) {
   const isAuthPage      = pathname.startsWith('/auth/') && !is2FAPage
   const isAdminRoute    = pathname.startsWith('/admin')
   const isTreasurerRoute = pathname.startsWith('/treasurer')
-  const isDonorRoute    = pathname.startsWith('/dashboard') || pathname.startsWith('/donate')
+  const isDashboardRoute = pathname.startsWith('/dashboard')
+  const isDonateRoute    = pathname.startsWith('/donate')
   const isSuperAdminUrl = pathname.startsWith('/annexeJ5')
 
   // ── Route /auth/2fa ───────────────────────────────────────────────────────
@@ -55,8 +56,8 @@ export async function middleware(request: NextRequest) {
     return supabaseResponse
   }
 
-  // ── Routes protégées donateur ─────────────────────────────────────────────
-  if (isDonorRoute) {
+  // ── Tableau de bord donateur : connexion + 2FA obligatoires ───────────────
+  if (isDashboardRoute) {
     if (!user) {
       const url = request.nextUrl.clone()
       const fullPath = request.nextUrl.search
@@ -73,6 +74,15 @@ export async function middleware(request: NextRequest) {
       url.search   = ''
       return NextResponse.redirect(url)
     }
+  }
+
+  // ── Page de don : accessible sans compte (écran de choix sans compte /
+  //    connexion). Si l'utilisateur est connecté, la 2FA reste obligatoire.
+  if (isDonateRoute && user && !tfa_verified) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/auth/2fa'
+    url.search   = ''
+    return NextResponse.redirect(url)
   }
 
   // ── Routes admin protégées ────────────────────────────────────────────────

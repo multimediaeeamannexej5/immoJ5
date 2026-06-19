@@ -21,8 +21,7 @@ export const metadata: Metadata = {
     description:
       "Contribuez à la construction du lieu de culte de l'EEAM Annexe J5 au Maroc. Rejoignez des centaines de donateurs unis dans un même projet de foi.",
     images: [
-      { url: '/images/J5.png',        width: 1200, height: 630, alt: 'EEAM Annexe J5 — Projet Immobilier' },
-      { url: '/images/paroisse1.png', width: 800,  height: 600, alt: 'EEAM Annexe J5 — Communauté' },
+      { url: '/images/logo_eeam.jpg', width: 1080, height: 1080, alt: 'EEAM Annexe J5' },
     ],
   },
 }
