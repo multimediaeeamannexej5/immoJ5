@@ -3,6 +3,8 @@
 import { useState, useTransition, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { CheckCircle2, Loader2, Upload, X, Heart, ArrowRight } from 'lucide-react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faCheck } from '@fortawesome/free-solid-svg-icons'
 import { createCommitmentAndFirstPayment } from './actions'
 import type { DonationPack } from '@/types'
 import { formatMAD, PAYMENT_METHOD_LABELS } from '@/lib/utils'
@@ -123,7 +125,7 @@ export default function FirstTimeDonor({ packs }: { packs: DonationPack[] }) {
                 active ? 'bg-accent text-white' :
                          'bg-[var(--bg-card)] border border-[var(--bd)] text-[var(--tx-4)]'
               }`}>
-                {done ? '✓' : n}
+                {done ? <FontAwesomeIcon icon={faCheck} /> : n}
               </div>
               <span className={`hidden sm:block text-xs ${active ? 'text-accent font-semibold' : done ? 'text-[var(--tx-3)]' : 'text-[var(--tx-5)]'}`}>
                 {title}

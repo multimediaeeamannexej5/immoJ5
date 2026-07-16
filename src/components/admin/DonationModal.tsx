@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { X, CheckCircle2, XCircle, AlertTriangle, Loader2, ExternalLink, FileText, ImageOff } from 'lucide-react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faCheck } from '@fortawesome/free-solid-svg-icons'
 import { formatMAD, PAYMENT_METHOD_LABELS, STATUS_LABELS, STATUS_COLORS } from '@/lib/utils'
 import { validateDonation, rejectDonation, markDonationOverdue } from '@/app/admin/actions'
 
@@ -62,7 +64,7 @@ export default function DonationModal({ donation, canValidate, onClose }: Props)
 
   const donorName = donation.profiles?.is_public
     ? (donation.profiles.full_name ?? 'Anonyme')
-    : '🔒 Privé'
+    : 'Privé'
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -90,7 +92,7 @@ export default function DonationModal({ donation, canValidate, onClose }: Props)
           {/* ── Status ────────────────────────────────────────── */}
           {done ? (
             <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm text-center font-medium">
-              ✓ Don mis à jour avec succès
+              <FontAwesomeIcon icon={faCheck} className="mr-1" />Don mis à jour avec succès
             </div>
           ) : (
             <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium border ${STATUS_COLORS[donation.status] ?? ''}`}>

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Building2, Phone, MapPin, User, Copy, Check } from 'lucide-react'
+import { useTranslation } from '@/components/I18nProvider'
 
 /* ── Coordonnées bancaires (virement) ──────────────────────────────── */
 const BANK = {
@@ -17,6 +18,8 @@ const CASH_CONTACT = {
 } as const
 
 export default function PaymentContacts() {
+  const { t } = useTranslation()
+  const p = t.donate.payment
   const [copied, setCopied] = useState(false)
 
   async function copyRib() {
@@ -32,7 +35,7 @@ export default function PaymentContacts() {
   return (
     <div className="mb-5">
       <label className="block text-sm font-medium text-[var(--tx-2)] mb-3">
-        Informations de paiement
+        {p.title}
       </label>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -44,17 +47,17 @@ export default function PaymentContacts() {
               <Building2 className="w-4 h-4 text-accent" />
             </div>
             <p className="text-[var(--tx-1)] text-sm font-semibold leading-tight">
-              Virement bancaire
+              {p.bankTransfer}
             </p>
           </div>
 
           <div className="space-y-2.5 text-sm">
             <div>
-              <p className="text-[var(--tx-4)] text-xs">Nom du compte bancaire</p>
+              <p className="text-[var(--tx-4)] text-xs">{p.accountName}</p>
               <p className="text-[var(--tx-1)] font-medium">{BANK.accountName}</p>
             </div>
             <div>
-              <p className="text-[var(--tx-4)] text-xs mb-1">N° RIB</p>
+              <p className="text-[var(--tx-4)] text-xs mb-1">{p.rib}</p>
               <div className="flex items-center gap-2">
                 <span className="text-[var(--tx-1)] font-mono font-semibold tracking-wide break-all">
                   {BANK.rib}
@@ -65,7 +68,7 @@ export default function PaymentContacts() {
                   className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-accent/10 border border-accent/20 text-accent text-xs font-medium hover:bg-accent/20 transition-colors flex-shrink-0"
                 >
                   {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                  {copied ? 'Copié' : 'Copier'}
+                  {copied ? p.copied : p.copy}
                 </button>
               </div>
             </div>
@@ -80,17 +83,17 @@ export default function PaymentContacts() {
             </div>
             <div className="leading-tight">
               <p className="text-[var(--tx-1)] text-sm font-semibold">
-                Western Union, Cash Plus, espèces…
+                {p.cashTitle}
               </p>
               <p className="text-[var(--tx-4)] text-xs mt-0.5">
-                Contact pour tout autre mode de paiement
+                {p.cashSubtitle}
               </p>
             </div>
           </div>
 
           <div className="space-y-2.5 text-sm">
             <div>
-              <p className="text-[var(--tx-4)] text-xs">Nom complet</p>
+              <p className="text-[var(--tx-4)] text-xs">{p.fullName}</p>
               <p className="text-[var(--tx-1)] font-medium">{CASH_CONTACT.fullName}</p>
             </div>
             <a

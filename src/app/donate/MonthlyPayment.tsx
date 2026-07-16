@@ -169,7 +169,7 @@ export default function MonthlyPayment({
             : 'bg-yellow-500/10 border-yellow-500/20 text-yellow-400'
         }`}>
           {paidThisMonth
-            ? <><CheckCircle2 className="w-4 h-4 flex-shrink-0" /> Paiement de {monthLabel} enregistré ✓</>
+            ? <><CheckCircle2 className="w-4 h-4 flex-shrink-0" /> Paiement de {monthLabel} enregistré</>
             : <><AlertCircle  className="w-4 h-4 flex-shrink-0" /> Paiement de {monthLabel} en attente</>
           }
         </div>

@@ -5,6 +5,8 @@ import {
   CheckCircle2, XCircle, AlertTriangle, ChevronDown,
   Loader2, FileText, ExternalLink, ImageOff,
 } from 'lucide-react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faCheck } from '@fortawesome/free-solid-svg-icons'
 import { validateDonation, rejectDonation, markDonationOverdue } from '../actions'
 
 type Props = {
@@ -47,7 +49,7 @@ export default function DonationActions({
   }
 
   if (done) return <span className="text-gray-500 text-xs italic">Mis à jour</span>
-  if (currentStatus === 'validated') return <span className="text-emerald-400 text-xs">✓ Validé</span>
+  if (currentStatus === 'validated') return <span className="text-emerald-400 text-xs"><FontAwesomeIcon icon={faCheck} className="mr-1" />Validé</span>
 
   /* ── Finance Manager : lecture seule ─────────────────────────── */
   if (readOnly) {

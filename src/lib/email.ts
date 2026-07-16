@@ -18,30 +18,30 @@ const FROM = `EEAM Annexe J5 <${process.env.GMAIL_USER}>`
 const SITE  = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 
 // Construit un message MIME (HTML, UTF-8) encodé en base64url pour l'API Gmail.
-function buildRawEmail(opts: { from: string; to: string; subject: string; html: string }): string {
+function buildRawEmail(opts: { from: string; to: string; subject: string; html: string; replyTo?: string }): string {
   const subject = `=?UTF-8?B?${Buffer.from(opts.subject, 'utf8').toString('base64')}?=`
   const body = Buffer.from(opts.html, 'utf8').toString('base64').replace(/(.{76})/g, '$1\r\n')
-  const message = [
-    `From: ${opts.from}`,
-    `To: ${opts.to}`,
+  const headers = [`From: ${opts.from}`, `To: ${opts.to}`]
+  if (opts.replyTo) headers.push(`Reply-To: ${opts.replyTo}`)
+  headers.push(
     `Subject: ${subject}`,
     'MIME-Version: 1.0',
     'Content-Type: text/html; charset="UTF-8"',
     'Content-Transfer-Encoding: base64',
-    '',
-    body,
-  ].join('\r\n')
+  )
+  const message = [...headers, '', body].join('\r\n')
   return Buffer.from(message, 'utf8').toString('base64')
     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
 // Envoie un email HTML via l'API Gmail (remplace transporter.sendMail).
-async function sendViaGmail(opts: { from?: string; to: string; subject: string; html: string }) {
+async function sendViaGmail(opts: { from?: string; to: string; subject: string; html: string; replyTo?: string }) {
   const raw = buildRawEmail({
     from:    opts.from ?? FROM,
     to:      opts.to,
     subject: opts.subject,
     html:    opts.html,
+    replyTo: opts.replyTo,
   })
   await gmail.users.messages.send({ userId: 'me', requestBody: { raw } })
 }
@@ -81,7 +81,7 @@ const emailWrapper = (content: string) => `
         <tr>
           <td style="background:#f8fafc;border-top:1px solid #dde3ee;padding:20px 32px;text-align:center;">
             <p style="margin:0;color:#94a3b8;font-size:12px;">
-              © ${new Date().getFullYear()} EEAM Annexe J5 — Plateforme de dons<br/>
+              © ${new Date().getFullYear()} EEAM Annexe J5. Tous droits réservés.<br/>
               <a href="${SITE}" style="color:#1A7A8A;text-decoration:none;">${SITE}</a>
             </p>
           </td>
@@ -411,4 +411,68 @@ export async function verifyEmailConnection(): Promise<boolean> {
   } catch {
     return false
   }
+}
+
+// Échappe le HTML des valeurs saisies par l'utilisateur (anti-injection dans l'email).
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// 9. Notification interne — nouveau message de contact
+// ══════════════════════════════════════════════════════════════════════════
+export async function sendContactNotificationEmail({
+  name, email, subject, message,
+}: {
+  name?:    string
+  email?:   string
+  subject?: string
+  message:  string
+}) {
+  const html = emailWrapper(`
+    <h2 style="margin:0 0 8px;color:#0f172a;font-size:22px;">Nouveau message de contact</h2>
+    <p style="margin:0 0 20px;color:#334155;font-size:15px;line-height:1.6;">
+      Un message a été envoyé depuis le formulaire de contact du site.
+    </p>
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px 20px;margin-bottom:20px;">
+      <p style="margin:0 0 8px;color:#334155;font-size:14px;"><strong>Nom :</strong> ${escapeHtml(name || '—')}</p>
+      <p style="margin:0 0 8px;color:#334155;font-size:14px;"><strong>Email :</strong> ${escapeHtml(email || '—')}</p>
+      <p style="margin:0;color:#334155;font-size:14px;"><strong>Sujet :</strong> ${escapeHtml(subject || '—')}</p>
+    </div>
+    <div style="background:#ffffff;border-left:3px solid #1A7A8A;padding:12px 16px;">
+      <p style="margin:0;color:#0f172a;font-size:14px;line-height:1.6;white-space:pre-wrap;">${escapeHtml(message)}</p>
+    </div>
+  `)
+
+  await sendViaGmail({
+    to:      process.env.GMAIL_USER || '',
+    subject: `Nouveau message de contact${subject ? ` — ${subject}` : ''}`,
+    html,
+    replyTo: email || undefined,
+  })
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// 10. Notification interne — nouvel abonné newsletter
+// ══════════════════════════════════════════════════════════════════════════
+export async function sendNewsletterNotificationEmail({ email }: { email: string }) {
+  const html = emailWrapper(`
+    <h2 style="margin:0 0 8px;color:#0f172a;font-size:22px;">Nouvel abonné à la newsletter</h2>
+    <p style="margin:0 0 20px;color:#334155;font-size:15px;line-height:1.6;">
+      Une personne s'est inscrite pour recevoir les actualités de l'EEAM Annexe J5 :
+    </p>
+    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:16px 20px;">
+      <p style="margin:0;color:#166534;font-size:15px;font-weight:600;">${escapeHtml(email)}</p>
+    </div>
+  `)
+
+  await sendViaGmail({
+    to:      process.env.GMAIL_USER || '',
+    subject: 'Nouvel abonné à la newsletter — EEAM Annexe J5',
+    html,
+  })
 }

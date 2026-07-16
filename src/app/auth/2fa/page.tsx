@@ -3,9 +3,14 @@
 import { useState, useRef, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Loader2, ShieldCheck, RefreshCw, ArrowRight } from 'lucide-react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faCheck } from '@fortawesome/free-solid-svg-icons'
 import { verify2FACode, resend2FACode } from './actions'
+import { useTranslation } from '@/components/I18nProvider'
 
 export default function TwoFactorPage() {
+  const { t } = useTranslation()
+  const tf = t.auth.twoFactor
   const router       = useRouter()
   const searchParams = useSearchParams()
   const maskedEmail  = searchParams.get('email') ?? ''
@@ -22,13 +27,13 @@ export default function TwoFactorPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (code.length !== 6) { setError('Entrez les 6 chiffres du code.'); return }
+    if (code.length !== 6) { setError(tf.errIncomplete); return }
     setError('')
     setLoading(true)
     try {
       const result = await verify2FACode(code)
       if (!result.success) {
-        setError(result.error ?? 'Code incorrect.')
+        setError(result.error ?? tf.errIncorrect)
         setCode('')
         inputRef.current?.focus()
       } else {
@@ -36,7 +41,7 @@ export default function TwoFactorPage() {
         router.refresh()
       }
     } catch {
-      setError('Erreur de vérification. Réessayez.')
+      setError(tf.errVerify)
     } finally {
       setLoading(false)
     }
@@ -54,10 +59,10 @@ export default function TwoFactorPage() {
         inputRef.current?.focus()
         setTimeout(() => setResent(false), 6000)
       } else {
-        setError(result.error ?? "Erreur lors de l'envoi.")
+        setError(result.error ?? tf.errSend)
       }
     } catch {
-      setError("Erreur lors de l'envoi.")
+      setError(tf.errSend)
     } finally {
       setSending(false)
     }
@@ -71,12 +76,12 @@ export default function TwoFactorPage() {
           <ShieldCheck className="w-7 h-7 text-accent" />
         </div>
         <h1 className="text-2xl font-bold text-[var(--tx-1)] mb-1">
-          Vérification en 2 étapes
+          {tf.title}
         </h1>
         <p className="text-[var(--tx-3)] text-sm leading-relaxed">
-          Un code à 6 chiffres a été envoyé à<br />
+          {tf.sentTo}<br />
           <span className="text-[var(--tx-1)] font-medium">
-            {maskedEmail || 'votre adresse email'}
+            {maskedEmail || tf.yourEmail}
           </span>
         </p>
       </div>
@@ -89,13 +94,13 @@ export default function TwoFactorPage() {
         )}
         {resent && (
           <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-sm text-center">
-            ✓ Nouveau code envoyé.
+            <FontAwesomeIcon icon={faCheck} className="mr-1" />{tf.resent}
           </div>
         )}
 
         <div>
           <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">
-            Code de vérification
+            {tf.codeLabel}
           </label>
           <input
             ref={inputRef}
@@ -109,7 +114,7 @@ export default function TwoFactorPage() {
             className="w-full px-4 py-4 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/20 transition-all text-center text-3xl font-mono tracking-[0.6em]"
           />
           <p className="text-[var(--tx-5)] text-xs mt-1.5 text-center">
-            Valable 10 minutes · Vérifiez vos spams
+            {tf.validity}
           </p>
         </div>
 
@@ -122,7 +127,7 @@ export default function TwoFactorPage() {
             ? <Loader2 className="w-4 h-4 animate-spin" />
             : <ArrowRight className="w-4 h-4" />
           }
-          {loading ? 'Vérification…' : 'Confirmer'}
+          {loading ? tf.verifying : tf.confirm}
         </button>
       </form>
 
@@ -134,7 +139,7 @@ export default function TwoFactorPage() {
           className="inline-flex items-center gap-2 text-sm text-[var(--tx-4)] hover:text-accent transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${sending ? 'animate-spin' : ''}`} />
-          {sending ? 'Envoi en cours…' : 'Renvoyer le code'}
+          {sending ? tf.resending : tf.resend}
         </button>
       </div>
     </div>

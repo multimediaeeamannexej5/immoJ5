@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { formatMAD, progressPercent } from '@/lib/utils'
+import { getI18n } from '@/i18n/server'
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -10,6 +11,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
     .select('total_collected, total_goal, active_donors')
     .limit(1)
     .single()
+
+  const { t } = await getI18n()
+  const q = t.auth.layout
 
   const pct       = progress ? progressPercent(progress.total_collected, progress.total_goal) : 0
   const collected = progress?.total_collected ?? 0
@@ -47,16 +51,16 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <div className="relative z-10">
           <div className="text-accent/40 text-6xl font-serif leading-none mb-4">&ldquo;</div>
           <p className="text-white text-2xl font-semibold leading-snug mb-3">
-            C&apos;est à nous de bâtir<br />la maison de Dieu
+            {q.quoteLine1}<br />{q.quoteLine2}
           </p>
           <p className="text-gray-400 text-sm leading-relaxed max-w-xs">
-            Chaque dirham donné avec foi devient une brique dans l&apos;édifice de notre communauté.
+            {q.quoteDesc}
           </p>
           <div className="mt-6 pl-4 border-l-2 border-accent/40">
             <p className="text-accent/80 text-sm italic">
-              &ldquo;Car là où deux ou trois sont assemblés en mon nom, je suis au milieu d&apos;eux.&rdquo;
+              &ldquo;{q.bibleQuote}&rdquo;
             </p>
-            <p className="text-gray-600 text-xs mt-1">Matthieu 18:20</p>
+            <p className="text-gray-600 text-xs mt-1">{q.bibleRef}</p>
           </div>
         </div>
 
@@ -66,11 +70,11 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
             <div className="flex justify-between items-end mb-3">
               <div>
                 <div className="text-white font-bold text-xl">{formatMAD(collected)}</div>
-                <div className="text-gray-500 text-xs">collectés</div>
+                <div className="text-gray-500 text-xs">{q.collected}</div>
               </div>
               <div className="text-right">
                 <div className="text-accent font-bold text-2xl">{pct}%</div>
-                <div className="text-gray-500 text-xs">de l&apos;objectif</div>
+                <div className="text-gray-500 text-xs">{q.ofGoal}</div>
               </div>
             </div>
             <div className="h-2 bg-[#0A0B10] rounded-full overflow-hidden mb-3">
@@ -80,8 +84,8 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
               />
             </div>
             <div className="flex justify-between text-xs text-gray-500">
-              <span>{donors} donateurs actifs</span>
-              <span>Objectif : {formatMAD(goal)}</span>
+              <span>{donors} {q.activeDonors}</span>
+              <span>{q.goal} {formatMAD(goal)}</span>
             </div>
           </div>
         </div>
@@ -109,7 +113,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
 
         <div className="p-5 text-center">
           <p className="text-[var(--tx-5)] text-xs">
-            © {new Date().getFullYear()} ChurchProject — Plateforme de dons communautaire
+            © {new Date().getFullYear()} {q.footer}
           </p>
         </div>
       </div>

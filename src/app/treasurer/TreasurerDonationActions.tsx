@@ -5,6 +5,8 @@ import {
   CheckCircle2, XCircle, AlertTriangle, ChevronDown,
   Loader2, FileText, ExternalLink, ImageOff,
 } from 'lucide-react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faCheck } from '@fortawesome/free-solid-svg-icons'
 import { validateDonation, rejectDonation, markDonationOverdue } from '../admin/actions'
 
 type Props = {
@@ -46,7 +48,7 @@ export default function TreasurerDonationActions({
   }
 
   if (done) return <span className="text-gray-500 text-xs italic">Mis à jour</span>
-  if (currentStatus === 'validated') return <span className="text-emerald-400 text-xs">✓ Validé</span>
+  if (currentStatus === 'validated') return <span className="text-emerald-400 text-xs"><FontAwesomeIcon icon={faCheck} className="mr-1" />Validé</span>
 
   /* proxyUrl masque l'URL Supabase — seul /api/proof?id=... est visible */
   const proxyUrl   = `/api/proof?id=${donationId}`

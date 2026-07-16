@@ -3,10 +3,13 @@ import Link from 'next/link'
 import { ArrowRight, Heart } from 'lucide-react'
 import type { ProjectProgress } from '@/types'
 import { formatMAD, formatNumber, progressPercent } from '@/lib/utils'
+import { getI18n } from '@/i18n/server'
 
 type Props = { progress: ProjectProgress | null }
 
-export default function HeroSection({ progress }: Props) {
+export default async function HeroSection({ progress }: Props) {
+  const { t } = await getI18n()
+  const h = t.home.hero
   const pct       = progress ? progressPercent(progress.total_collected, progress.total_goal) : 0
   const collected = progress?.total_collected ?? 0
   const goal      = progress?.total_goal      ?? 2405000
@@ -48,27 +51,26 @@ export default function HeroSection({ progress }: Props) {
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-24 pb-16">
 
         <h1 className="text-4xl sm:text-5xl lg:text-7xl font-bold text-white leading-tight mb-6">
-          C&apos;est à nous de bâtir{' '}
+          {h.titleBefore}{' '}
           <span className="relative">
-            <span className="text-logo-blue">la maison</span>
+            <span className="text-logo-blue">{h.titleHighlight}</span>
             <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[var(--logo-blue)] to-transparent" />
           </span>
-          {' '}de Dieu
+          {' '}{h.titleAfter}
         </h1>
 
         <p className="text-white/80 text-lg sm:text-xl max-w-2xl mx-auto mb-12 leading-relaxed">
-          Chaque contribution, grande ou petite, rapproche notre communauté de son rêve.
-          Rejoignez les{' '}
-          <span className="text-white font-semibold">{formatNumber(donors)} donateurs</span>
-          {' '}qui construisent l&apos;avenir.
+          {h.subtitleBefore}{' '}
+          <span className="text-white font-semibold">{formatNumber(donors)} {h.subtitleDonors}</span>
+          {' '}{h.subtitleAfter}
         </p>
 
         {/* Progress bar */}
         <div className="max-w-2xl mx-auto mb-10">
           <div className="flex justify-between text-sm mb-2">
-            <span className="text-white/70">Collecté</span>
+            <span className="text-white/70">{h.collected}</span>
             <span className="text-accent font-bold text-lg">{pct}%</span>
-            <span className="text-white/70">Objectif</span>
+            <span className="text-white/70">{h.objective}</span>
           </div>
           <div className="h-4 bg-white/10 backdrop-blur-sm rounded-full border border-white/20 overflow-hidden">
             <div
@@ -87,9 +89,9 @@ export default function HeroSection({ progress }: Props) {
         {/* Stats */}
         <div className="flex flex-wrap justify-center gap-8 mb-12">
           {[
-            { label: 'Collectés',        value: formatMAD(collected) },
-            { label: 'Donateurs actifs', value: formatNumber(donors) },
-            { label: 'Objectif total',   value: formatMAD(goal) },
+            { label: h.statCollected, value: formatMAD(collected) },
+            { label: h.statDonors,    value: formatNumber(donors) },
+            { label: h.statGoal,      value: formatMAD(goal) },
           ].map(stat => (
             <div key={stat.label} className="text-center">
               <div className="text-2xl sm:text-3xl font-bold text-white">{stat.value}</div>
@@ -103,11 +105,11 @@ export default function HeroSection({ progress }: Props) {
           <Link href="/donate"
             className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-accent text-white font-bold text-base hover:bg-accent-hover transition-all duration-200 shadow-lg shadow-accent/30 hover:shadow-accent/50 hover:-translate-y-0.5">
             <Heart className="w-5 h-5 fill-current" />
-            Faire un don maintenant
+            {h.cta}
           </Link>
           <Link href="/about"
             className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/30 text-white font-medium text-base hover:bg-white/20 hover:border-accent hover:text-accent transition-all duration-200">
-            En savoir plus
+            {h.learnMore}
             <ArrowRight className="w-5 h-5" />
           </Link>
         </div>
@@ -115,7 +117,7 @@ export default function HeroSection({ progress }: Props) {
 
       {/* Scroll indicator */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-white/50">
-        <span className="text-xs">Défiler</span>
+        <span className="text-xs">{h.scroll}</span>
         <div className="w-5 h-8 border border-white/30 rounded-full flex justify-center pt-1">
           <div className="w-1 h-2 bg-accent rounded-full animate-bounce" />
         </div>

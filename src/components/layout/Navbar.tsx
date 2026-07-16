@@ -7,6 +7,8 @@ import { Menu, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { useTheme } from '@/components/ThemeProvider'
+import { useTranslation } from '@/components/I18nProvider'
+import LanguageSwitcher from '@/components/LanguageSwitcher'
 import type { User } from '@supabase/supabase-js'
 
 export default function Navbar() {
@@ -15,6 +17,7 @@ export default function Navbar() {
   const [user,     setUser]     = useState<User | null>(null)
   const supabase = createClient()
   const { theme } = useTheme()
+  const { t } = useTranslation()
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20)
@@ -31,10 +34,9 @@ export default function Navbar() {
   }, [])
 
   const navLinks = [
-    { href: '/',        label: 'Accueil' },
-    { href: '/news',    label: 'Actualités' },
-    { href: '/about',   label: 'À propos' },
-    { href: '/contact', label: 'Contact' },
+    { href: '/',        label: t.nav.home },
+    { href: '/about',   label: t.nav.about },
+    { href: '/contact', label: t.nav.contact },
   ]
 
   return (
@@ -84,13 +86,14 @@ export default function Navbar() {
 
           {/* CTA + theme toggle */}
           <div className="hidden lg:flex items-center gap-3">
+            <LanguageSwitcher />
             <ThemeToggle />
             {user ? (
               <Link
                 href="/dashboard"
                 className="px-4 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--bd)] text-[var(--tx-1)] text-sm font-medium hover:border-accent transition-colors"
               >
-                Mon espace
+                {t.nav.myAccount}
               </Link>
             ) : (
               <>
@@ -98,20 +101,21 @@ export default function Navbar() {
                   href="/auth/login"
                   className="text-[var(--tx-1)] hover:text-accent text-sm font-medium transition-colors"
                 >
-                  Connexion
+                  {t.nav.login}
                 </Link>
                 <Link
                   href="/auth/register"
                   className="px-4 py-2 rounded-lg bg-accent text-white text-sm font-bold hover:bg-accent-hover transition-colors"
                 >
-                  Inscription
+                  {t.nav.register}
                 </Link>
               </>
             )}
           </div>
 
-          {/* Mobile: theme + hamburger */}
+          {/* Mobile: langue + theme + hamburger */}
           <div className="lg:hidden flex items-center gap-2">
+            <LanguageSwitcher />
             <ThemeToggle />
             <button
               className="text-[var(--tx-1)] p-1"
@@ -147,17 +151,17 @@ export default function Navbar() {
               {user ? (
                 <Link href="/dashboard" onClick={() => setIsOpen(false)}
                   className="px-3 py-2.5 text-center rounded-lg bg-[var(--bg-card)] border border-[var(--bd)] text-[var(--tx-1)] text-sm font-medium">
-                  Mon espace
+                  {t.nav.myAccount}
                 </Link>
               ) : (
                 <>
                   <Link href="/auth/login" onClick={() => setIsOpen(false)}
                     className="px-3 py-2.5 text-center text-[var(--tx-1)] text-sm">
-                    Connexion
+                    {t.nav.login}
                   </Link>
                   <Link href="/auth/register" onClick={() => setIsOpen(false)}
                     className="px-3 py-2.5 text-center rounded-lg bg-accent text-white text-sm font-bold">
-                    Inscription
+                    {t.nav.register}
                   </Link>
                 </>
               )}

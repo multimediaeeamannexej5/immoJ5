@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import HeroSection from '@/components/home/HeroSection'
+import VideoSection from '@/components/home/VideoSection'
 import ProgressSection from '@/components/home/ProgressSection'
 import PacksSection from '@/components/home/PacksSection'
 import QuickDonateSection from '@/components/home/QuickDonateSection'
@@ -74,6 +75,7 @@ export default async function HomePage() {
       />
       <Navbar />
       <HeroSection progress={progressRes.data} />
+      <VideoSection />
       <ProgressSection progress={progressRes.data} />
       <PacksSection packs={packsRes.data ?? []} />
       <QuickDonateSection />

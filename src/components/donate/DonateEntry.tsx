@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Heart, LogIn, ArrowRight, ArrowLeft, UserPlus, Zap } from 'lucide-react'
 import QuickDonateSection from '@/components/home/QuickDonateSection'
+import { useTranslation } from '@/components/I18nProvider'
 
 /**
  * Point d'entrée de la page /don pour les visiteurs non connectés.
@@ -12,6 +13,8 @@ import QuickDonateSection from '@/components/home/QuickDonateSection'
  *   2. Accéder à son compte (connexion)
  */
 export default function DonateEntry() {
+  const { t } = useTranslation()
+  const e = t.donate.entry
   const [mode, setMode] = useState<'choice' | 'anonymous'>('choice')
 
   /* ── Procédure « sans compte » (réutilise le flux éprouvé) ───────── */
@@ -24,7 +27,7 @@ export default function DonateEntry() {
             className="inline-flex items-center gap-1.5 text-[var(--tx-3)] hover:text-accent text-sm font-medium transition-colors mb-2"
           >
             <ArrowLeft className="w-4 h-4" />
-            Autres options
+            {e.otherOptions}
           </button>
         </div>
         <QuickDonateSection />
@@ -41,13 +44,13 @@ export default function DonateEntry() {
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/10 border border-accent/30 text-accent text-sm font-medium mb-4">
             <Heart className="w-3.5 h-3.5 fill-current" />
-            Faire un don
+            {e.badge}
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold text-[var(--tx-1)] mb-3">
-            Comment souhaitez-vous contribuer ?
+            {e.title}
           </h1>
           <p className="text-[var(--tx-3)] text-base max-w-xl mx-auto">
-            Donnez en quelques secondes, ou connectez-vous pour suivre vos contributions.
+            {e.subtitle}
           </p>
         </div>
 
@@ -63,14 +66,13 @@ export default function DonateEntry() {
               <Zap className="w-5 h-5 text-accent" />
             </div>
             <h2 className="text-[var(--tx-1)] font-bold text-lg mb-2">
-              Sans créer de compte
+              {e.anonTitle}
             </h2>
             <p className="text-[var(--tx-3)] text-sm leading-relaxed flex-1">
-              Faites un don rapide, sans inscription. Choisissez un montant, payez et
-              joignez votre reçu.
+              {e.anonDesc}
             </p>
             <span className="mt-5 inline-flex items-center gap-2 text-accent text-sm font-bold">
-              Continuer sans compte
+              {e.anonCta}
               <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </span>
           </button>
@@ -84,14 +86,13 @@ export default function DonateEntry() {
               <LogIn className="w-5 h-5 text-accent" />
             </div>
             <h2 className="text-[var(--tx-1)] font-bold text-lg mb-2">
-              Accéder à mon compte
+              {e.loginTitle}
             </h2>
             <p className="text-[var(--tx-3)] text-sm leading-relaxed flex-1">
-              Connectez-vous pour gérer votre engagement mensuel et suivre l&apos;historique
-              de vos dons.
+              {e.loginDesc}
             </p>
             <span className="mt-5 inline-flex items-center gap-2 text-accent text-sm font-bold">
-              Se connecter
+              {e.loginCta}
               <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </span>
           </Link>
@@ -100,10 +101,10 @@ export default function DonateEntry() {
 
         {/* Lien création de compte */}
         <p className="text-center text-[var(--tx-4)] text-sm mt-6">
-          Pas encore de compte ?{' '}
+          {e.noAccount}{' '}
           <Link href="/auth/register" className="inline-flex items-center gap-1 text-accent font-medium hover:underline">
             <UserPlus className="w-3.5 h-3.5" />
-            Créer un compte gratuit
+            {e.createAccount}
           </Link>
         </p>
 

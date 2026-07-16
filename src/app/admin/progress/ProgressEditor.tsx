@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { Loader2, Plus, Minus } from 'lucide-react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faCheck } from '@fortawesome/free-solid-svg-icons'
 import { manualProgressUpdate } from '../actions'
 import { useRouter } from 'next/navigation'
 
@@ -38,7 +40,7 @@ export default function ProgressEditor() {
     <form onSubmit={handleSubmit} className="space-y-4">
       {success && (
         <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm">
-          ✓ Progression mise à jour avec succès.
+          <FontAwesomeIcon icon={faCheck} className="mr-1" />Progression mise à jour avec succès.
         </div>
       )}
       {error && (

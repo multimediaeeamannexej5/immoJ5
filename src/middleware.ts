@@ -6,6 +6,15 @@ export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
   const { pathname } = request.nextUrl
 
+  // Page Actualités masquée pour le moment → redirection vers l'accueil.
+  // (Réversible : supprimer ce bloc pour réactiver /news.)
+  if (pathname === '/news' || pathname.startsWith('/news/')) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/'
+    url.search   = ''
+    return NextResponse.redirect(url)
+  }
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,

@@ -4,10 +4,15 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Eye, EyeOff, Loader2, Heart, ArrowRight, KeyRound, CheckCircle2 } from 'lucide-react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faHand } from '@fortawesome/free-solid-svg-icons'
 import { createClient } from '@/lib/supabase/client'
 import { initiate2FA } from '@/app/auth/2fa/actions'
+import { useTranslation } from '@/components/I18nProvider'
 
 export default function LoginPage() {
+  const { t } = useTranslation()
+  const l = t.auth.login
   const router       = useRouter()
   const searchParams = useSearchParams()
   const redirectTo   = searchParams.get('redirectTo') ?? '/dashboard'
@@ -33,7 +38,7 @@ export default function LoginPage() {
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error || !data.user) {
-      setError('Email ou mot de passe incorrect.')
+      setError(l.errCredentials)
       setLoading(false)
       return
     }
@@ -60,7 +65,7 @@ export default function LoginPage() {
     // Vérifier que ce n'est PAS un admin/trésorier
     const { data: isAdmin } = await supabase.rpc('email_is_admin', { p_email: resetEmail })
     if (isAdmin) {
-      setResetError('La réinitialisation admin se fait via votre responsable.')
+      setResetError(l.resetAdminErr)
       setResetLoad(false)
       return
     }
@@ -87,17 +92,17 @@ export default function LoginPage() {
           <div className="w-14 h-14 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto mb-5">
             <CheckCircle2 className="w-7 h-7 text-emerald-400" />
           </div>
-          <h2 className="text-xl font-bold text-[var(--tx-1)] mb-2">Email envoyé !</h2>
+          <h2 className="text-xl font-bold text-[var(--tx-1)] mb-2">{l.resetSentTitle}</h2>
           <p className="text-[var(--tx-3)] text-sm mb-2">
-            Un lien de réinitialisation a été envoyé à{' '}
+            {l.resetSentBefore}{' '}
             <span className="text-[var(--tx-1)] font-medium">{resetEmail}</span>.
           </p>
           <p className="text-[var(--tx-4)] text-xs mb-6">
-            Vérifiez vos spams si vous ne le recevez pas dans quelques minutes.
+            {l.resetSentSpam}
           </p>
           <button onClick={() => { setShowReset(false); setResetSent(false) }}
             className="text-accent text-sm hover:underline">
-            ← Retour à la connexion
+            {l.backToLogin}
           </button>
         </div>
       )
@@ -107,11 +112,11 @@ export default function LoginPage() {
       <div>
         <button onClick={() => setShowReset(false)}
           className="text-[var(--tx-4)] hover:text-[var(--tx-2)] text-sm mb-6 flex items-center gap-1 transition-colors">
-          ← Retour
+          {l.back}
         </button>
-        <h1 className="text-2xl font-bold text-[var(--tx-1)] mb-1">Mot de passe oublié</h1>
+        <h1 className="text-2xl font-bold text-[var(--tx-1)] mb-1">{l.resetTitle}</h1>
         <p className="text-[var(--tx-3)] text-sm mb-8">
-          Entrez votre adresse email, nous vous enverrons un lien de réinitialisation.
+          {l.resetDesc}
         </p>
 
         <form onSubmit={handleResetPassword} className="space-y-4">
@@ -119,7 +124,7 @@ export default function LoginPage() {
             <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-400 text-sm">{resetError}</div>
           )}
           <div>
-            <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">Adresse email</label>
+            <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">{l.email}</label>
             <input
               type="email" required autoComplete="email"
               value={resetEmail} onChange={e => setResetEmail(e.target.value)}
@@ -130,7 +135,7 @@ export default function LoginPage() {
           <button type="submit" disabled={resetLoad}
             className="w-full py-3.5 rounded-xl bg-accent text-white font-bold text-sm hover:bg-accent-hover disabled:opacity-60 transition-all flex items-center justify-center gap-2">
             {resetLoad ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
-            {resetLoad ? 'Envoi…' : 'Envoyer le lien'}
+            {resetLoad ? l.resetSending : l.resetSend}
           </button>
         </form>
       </div>
@@ -143,18 +148,18 @@ export default function LoginPage() {
       {redirectTo.includes('/donate') && (
         <div className="mb-6 p-3 rounded-xl bg-accent/10 border border-accent/25 flex items-center gap-3">
           <Heart className="w-4 h-4 text-accent fill-current flex-shrink-0" />
-          <p className="text-accent text-sm">Connectez-vous pour finaliser votre don.</p>
+          <p className="text-accent text-sm">{l.finalizeDonation}</p>
         </div>
       )}
 
-      <h1 className="text-2xl font-bold text-[var(--tx-1)] mb-1">Bon retour 👋</h1>
+      <h1 className="text-2xl font-bold text-[var(--tx-1)] mb-1">{l.welcome} <FontAwesomeIcon icon={faHand} className="text-accent" /></h1>
       <p className="text-[var(--tx-3)] text-sm mb-8">
-        Pas encore de compte ?{' '}
+        {l.noAccount}{' '}
         <Link
           href={`/auth/register${redirectTo !== '/dashboard' ? `?redirectTo=${encodeURIComponent(redirectTo)}` : ''}`}
           className="text-accent hover:underline font-medium"
         >
-          S&apos;inscrire
+          {l.signUp}
         </Link>
       </p>
 
@@ -164,7 +169,7 @@ export default function LoginPage() {
         )}
 
         <div>
-          <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">Adresse email</label>
+          <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">{l.email}</label>
           <input
             type="email" required autoComplete="email"
             value={email} onChange={e => setEmail(e.target.value)}
@@ -175,10 +180,10 @@ export default function LoginPage() {
 
         <div>
           <div className="flex items-center justify-between mb-2">
-            <label className="block text-sm font-medium text-[var(--tx-2)]">Mot de passe</label>
+            <label className="block text-sm font-medium text-[var(--tx-2)]">{l.password}</label>
             <button type="button" onClick={() => { setShowReset(true); setResetEmail(email) }}
               className="text-xs text-[var(--tx-4)] hover:text-accent transition-colors">
-              Mot de passe oublié ?
+              {l.forgot}
             </button>
           </div>
           <div className="relative">
@@ -198,13 +203,13 @@ export default function LoginPage() {
         <button type="submit" disabled={loading}
           className="w-full py-3.5 rounded-xl bg-accent text-white font-bold text-sm hover:bg-accent-hover disabled:opacity-60 transition-all shadow-lg shadow-accent/15 flex items-center justify-center gap-2">
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
-          {loading ? 'Connexion…' : 'Se connecter'}
+          {loading ? l.submitting : l.submit}
         </button>
       </form>
 
       <div className="flex items-center gap-3 my-6">
         <div className="flex-1 h-px bg-[var(--bd)]" />
-        <span className="text-[var(--tx-5)] text-xs">ou</span>
+        <span className="text-[var(--tx-5)] text-xs">{l.or}</span>
         <div className="flex-1 h-px bg-[var(--bd)]" />
       </div>
 
@@ -213,7 +218,7 @@ export default function LoginPage() {
         className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl border border-[var(--bd)] text-[var(--tx-2)] text-sm font-medium hover:border-accent/40 hover:text-[var(--tx-1)] transition-all"
       >
         <Heart className="w-4 h-4 text-accent" />
-        Créer un compte donateur
+        {l.createDonorAccount}
       </Link>
     </div>
   )

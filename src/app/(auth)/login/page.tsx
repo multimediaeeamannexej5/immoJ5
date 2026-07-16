@@ -4,6 +4,8 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Eye, EyeOff, Loader2, Heart, ArrowRight } from 'lucide-react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faHand } from '@fortawesome/free-solid-svg-icons'
 import { createClient } from '@/lib/supabase/client'
 import { initiate2FA } from '@/app/auth/2fa/actions'
 
@@ -57,7 +59,7 @@ export default function LoginPage() {
         </div>
       )}
 
-      <h1 className="text-2xl font-bold text-white mb-1">Bon retour 👋</h1>
+      <h1 className="text-2xl font-bold text-white mb-1">Bon retour <FontAwesomeIcon icon={faHand} className="text-accent" /></h1>
       <p className="text-gray-400 text-sm mb-8">
         Pas encore de compte ?{' '}
         <Link

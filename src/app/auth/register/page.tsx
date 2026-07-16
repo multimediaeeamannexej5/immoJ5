@@ -5,8 +5,11 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Eye, EyeOff, Loader2, Heart, CheckCircle2, ArrowRight } from 'lucide-react'
 import { registerMember } from './actions'
+import { useTranslation } from '@/components/I18nProvider'
 
 export default function RegisterPage() {
+  const { t } = useTranslation()
+  const r = t.auth.register
   const searchParams = useSearchParams()
   const redirectTo   = searchParams.get('redirectTo') ?? '/dashboard'
 
@@ -50,21 +53,21 @@ export default function RegisterPage() {
         <div className="w-16 h-16 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto mb-5">
           <CheckCircle2 className="w-8 h-8 text-emerald-400" />
         </div>
-        <h2 className="text-xl font-bold text-[var(--tx-1)] mb-2">Compte créé !</h2>
+        <h2 className="text-xl font-bold text-[var(--tx-1)] mb-2">{r.successTitle}</h2>
         <p className="text-[var(--tx-3)] text-sm mb-1">
-          Bienvenue <span className="text-[var(--tx-1)] font-medium">{form.fullName}</span> !
+          {r.successWelcome} <span className="text-[var(--tx-1)] font-medium">{form.fullName}</span> !
         </p>
         <p className="text-[var(--tx-4)] text-xs mb-2">
-          Un email de bienvenue a été envoyé à{' '}
+          {r.successEmailBefore}{' '}
           <span className="text-[var(--tx-2)]">{form.email}</span>.
         </p>
         <p className="text-[var(--tx-4)] text-xs mb-8">
-          Votre compte est prêt — vous pouvez vous connecter immédiatement.
+          {r.successReady}
         </p>
 
         {redirectTo.includes('/donate') && (
           <div className="mb-6 p-3 rounded-xl bg-accent/10 border border-accent/25 text-accent text-xs">
-            Votre pack est sauvegardé — vous serez redirigé vers le don après connexion.
+            {r.successDonate}
           </div>
         )}
 
@@ -73,7 +76,7 @@ export default function RegisterPage() {
           className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-accent text-white font-bold text-sm hover:bg-accent-hover transition-colors"
         >
           <ArrowRight className="w-4 h-4" />
-          Se connecter maintenant
+          {r.successLogin}
         </Link>
       </div>
     )
@@ -85,18 +88,18 @@ export default function RegisterPage() {
       {redirectTo.includes('/donate') && (
         <div className="mb-6 p-3 rounded-xl bg-accent/10 border border-accent/25 flex items-center gap-3">
           <Heart className="w-4 h-4 text-accent fill-current flex-shrink-0" />
-          <p className="text-accent text-sm">Créez un compte pour finaliser votre don.</p>
+          <p className="text-accent text-sm">{r.finalizeDonation}</p>
         </div>
       )}
 
-      <h1 className="text-2xl font-bold text-[var(--tx-1)] mb-1">Rejoindre la communauté</h1>
+      <h1 className="text-2xl font-bold text-[var(--tx-1)] mb-1">{r.title}</h1>
       <p className="text-[var(--tx-3)] text-sm mb-8">
-        Déjà un compte ?{' '}
+        {r.haveAccount}{' '}
         <Link
           href={`/auth/login${redirectTo !== '/dashboard' ? `?redirectTo=${encodeURIComponent(redirectTo)}` : ''}`}
           className="text-accent hover:underline font-medium"
         >
-          Se connecter
+          {r.login}
         </Link>
       </p>
 
@@ -108,7 +111,7 @@ export default function RegisterPage() {
         {/* Nom */}
         <div>
           <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">
-            Nom complet <span className="text-red-400">*</span>
+            {r.fullName} <span className="text-red-400">*</span>
           </label>
           <input name="fullName" type="text" required autoComplete="name"
             value={form.fullName} onChange={handleChange} placeholder="Mohamed El Fassi"
@@ -119,7 +122,7 @@ export default function RegisterPage() {
         {/* Email */}
         <div>
           <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">
-            Email <span className="text-red-400">*</span>
+            {r.email} <span className="text-red-400">*</span>
           </label>
           <input name="email" type="email" required autoComplete="email"
             value={form.email} onChange={handleChange} placeholder="votre@email.com"
@@ -130,7 +133,7 @@ export default function RegisterPage() {
         {/* Téléphone */}
         <div>
           <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">
-            Téléphone <span className="text-red-400">*</span>
+            {r.phone} <span className="text-red-400">*</span>
           </label>
           <input name="phone" type="tel" required autoComplete="tel"
             value={form.phone} onChange={handleChange} placeholder="+212 6XX XXX XXX"
@@ -141,27 +144,27 @@ export default function RegisterPage() {
         {/* Affiliation */}
         <div>
           <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">
-            Affiliation <span className="text-red-400">*</span>
+            {r.affiliation} <span className="text-red-400">*</span>
           </label>
           <select name="affiliation" required
             value={form.affiliation} onChange={handleChange}
             className="w-full px-4 py-3 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] focus:outline-none focus:border-accent transition-all text-sm">
-            <option value="" disabled>Choisir votre affiliation…</option>
-            <option value="centrale">Église Centrale</option>
-            <option value="j5">Annexe J5</option>
-            <option value="diaspora">Diaspora et autres</option>
+            <option value="" disabled>{r.chooseAffiliation}</option>
+            <option value="centrale">{r.affCentral}</option>
+            <option value="j5">{r.affJ5}</option>
+            <option value="diaspora">{r.affDiaspora}</option>
           </select>
         </div>
 
         {/* Mot de passe */}
         <div>
           <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">
-            Mot de passe <span className="text-red-400">*</span>
+            {r.password} <span className="text-red-400">*</span>
           </label>
           <div className="relative">
             <input name="password" type={showPwd ? 'text' : 'password'} required minLength={8}
               autoComplete="new-password" value={form.password} onChange={handleChange}
-              placeholder="Minimum 8 caractères"
+              placeholder={r.passwordHint}
               className="w-full px-4 py-3 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent transition-all text-sm pr-12"
             />
             <button type="button" onClick={() => setShowPwd(!showPwd)}
@@ -187,11 +190,11 @@ export default function RegisterPage() {
         <button type="submit" disabled={loading}
           className="w-full py-3.5 rounded-xl bg-accent text-white font-bold text-sm hover:bg-accent-hover disabled:opacity-60 transition-all shadow-lg shadow-accent/15 flex items-center justify-center gap-2 mt-2">
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Heart className="w-4 h-4 fill-current" />}
-          {loading ? 'Création…' : 'Créer mon compte'}
+          {loading ? r.submitting : r.submit}
         </button>
 
         <p className="text-[var(--tx-5)] text-xs text-center pt-1">
-          En vous inscrivant, vous acceptez notre politique de confidentialité.
+          {r.terms}
         </p>
       </form>
     </div>

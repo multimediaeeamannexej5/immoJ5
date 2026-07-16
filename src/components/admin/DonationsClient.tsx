@@ -163,7 +163,7 @@ export default function DonationsClient({ donations, canValidate, monthLabel }: 
             {filtered.map(d => {
               const donorName = d.profiles?.is_public
                 ? (d.profiles.full_name ?? 'Anonyme')
-                : '🔒 Privé'
+                : 'Privé'
               const initial = d.profiles?.is_public && d.profiles.full_name
                 ? d.profiles.full_name[0].toUpperCase()
                 : '?'

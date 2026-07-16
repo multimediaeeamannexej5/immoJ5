@@ -1,34 +1,39 @@
 import { Clock, CheckCircle2 } from 'lucide-react'
 import type { Donation } from '@/types'
 import { formatMAD, timeAgo } from '@/lib/utils'
+import { getI18n } from '@/i18n/server'
 
 type Props = { donations: Donation[] }
 
-export default function RecentDonationsSection({ donations }: Props) {
+export default async function RecentDonationsSection({ donations }: Props) {
   if (donations.length === 0) return null
+
+  const { t } = await getI18n()
+  const r = t.home.recent
+  const anon = r.anonymous
 
   return (
     <section className="py-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-12">
-          <span className="text-accent text-sm font-semibold uppercase tracking-widest">Activité</span>
-          <h2 className="text-3xl sm:text-4xl font-bold text-[var(--tx-1)] mt-2">Dons Récents</h2>
-          <p className="text-[var(--tx-3)] mt-3">Notre communauté en action, en temps réel.</p>
+          <span className="text-accent text-sm font-semibold uppercase tracking-widest">{r.badge}</span>
+          <h2 className="text-3xl sm:text-4xl font-bold text-[var(--tx-1)] mt-2">{r.title}</h2>
+          <p className="text-[var(--tx-3)] mt-3">{r.subtitle}</p>
         </div>
 
         <div className="bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl overflow-hidden">
           <div className="px-6 py-4 border-b border-[var(--bd)] flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[var(--tx-1)] text-sm font-medium">Dons validés récemment</span>
+            <span className="text-[var(--tx-1)] text-sm font-medium">{r.recentlyValidated}</span>
           </div>
 
           <ul className="divide-y divide-[var(--bd)]">
             {donations.map(donation => {
               const isPublic = donation.profiles?.is_public ?? true
               const name = isPublic
-                ? (donation.profiles?.full_name ?? 'Donateur anonyme')
-                : 'Donateur anonyme'
-              const initials = name !== 'Donateur anonyme'
+                ? (donation.profiles?.full_name ?? anon)
+                : anon
+              const initials = name !== anon
                 ? name.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase()
                 : '?'
 

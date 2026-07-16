@@ -1,7 +1,14 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import { config } from '@fortawesome/fontawesome-svg-core'
+import '@fortawesome/fontawesome-svg-core/styles.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import CookieBanner from '@/components/CookieBanner'
+import { I18nProvider } from '@/components/I18nProvider'
+import { getI18n } from '@/i18n/server'
+
+// On importe la CSS de Font Awesome nous-mêmes → évite le « flash » d'icônes géantes.
+config.autoAddCss = false
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://eeam-annexej5.ma'
 const SITE_NAME = 'EEAM Annexe J5'
@@ -83,14 +90,17 @@ export const metadata: Metadata = {
   category: 'religion',
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { locale, t } = await getI18n()
   return (
-    <html lang="fr">
+    <html lang={locale}>
       <body style={{ fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }}>
-        <ThemeProvider>
-          {children}
-          <CookieBanner />
-        </ThemeProvider>
+        <I18nProvider locale={locale} dict={t}>
+          <ThemeProvider>
+            {children}
+            <CookieBanner />
+          </ThemeProvider>
+        </I18nProvider>
       </body>
     </html>
   )

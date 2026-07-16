@@ -7,6 +7,8 @@ import {
   Heart, LogOut, CheckCircle2, AlertCircle, RefreshCw,
   Upload, X, Loader2, ArrowRight, Clock, Calendar, User,
 } from 'lucide-react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faCheck, faHand } from '@fortawesome/free-solid-svg-icons'
 import { createClient } from '@/lib/supabase/client'
 import {
   formatMAD, progressPercent,
@@ -187,7 +189,7 @@ export default function DonorHub({ profile, email, donations, commitment, packs 
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[var(--tx-1)]">
-            Bonjour, {profile?.full_name?.split(' ')[0] ?? 'Donateur'} 👋
+            Bonjour, {profile?.full_name?.split(' ')[0] ?? 'Donateur'} <FontAwesomeIcon icon={faHand} className="text-accent" />
           </h1>
           <p className="text-[var(--tx-3)] text-sm mt-1">{email}</p>
         </div>
@@ -314,7 +316,7 @@ export default function DonorHub({ profile, email, donations, commitment, packs 
                 : 'bg-yellow-500/10 border-yellow-500/20 text-yellow-400'
             }`}>
               {paidThisMonth
-                ? <><CheckCircle2 className="w-4 h-4 flex-shrink-0" /> Paiement de {monthLabel} enregistré ✓</>
+                ? <><CheckCircle2 className="w-4 h-4 flex-shrink-0" /> Paiement de {monthLabel} enregistré</>
                 : <><AlertCircle  className="w-4 h-4 flex-shrink-0" /> Paiement de {monthLabel} à effectuer</>
               }
             </div>

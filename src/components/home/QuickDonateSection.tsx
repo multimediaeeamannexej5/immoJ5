@@ -10,12 +10,16 @@ import { submitAnonymousDonation } from '@/app/donate/anonymousActions'
 import { PAYMENT_METHOD_LABELS } from '@/lib/utils'
 import { convertHeicIfNeeded } from '@/lib/convertHeic'
 import PaymentContacts from '@/components/donate/PaymentContacts'
+import { useTranslation } from '@/components/I18nProvider'
 
-const PAYMENT_METHODS = Object.entries(PAYMENT_METHOD_LABELS)
+const PAYMENT_METHODS = Object.keys(PAYMENT_METHOD_LABELS)
 const PRESETS = [200, 500, 1000, 2000, 5000]
 
 /* ═══════════════════════════════════════════════════════════════════ */
 export default function QuickDonateSection() {
+  const { t } = useTranslation()
+  const q = t.donate.quick
+  const methods = t.donate.methods as Record<string, string>
 
   /* ── Étape 1 — montant ───────────────────────────────────────────── */
   const [selected, setSelected] = useState<number | null>(null)
@@ -70,7 +74,7 @@ export default function QuickDonateSection() {
   async function handleProof(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
-    if (file.size > 5 * 1024 * 1024) { setModalError('Fichier trop grand (max 5 Mo)'); return }
+    if (file.size > 5 * 1024 * 1024) { setModalError(q.errFileSize); return }
 
     setConverting(true)
     const processed = await convertHeicIfNeeded(file)
@@ -90,8 +94,8 @@ export default function QuickDonateSection() {
 
   /* ── Soumission ────────────────────────────────────────────────── */
   async function handleSubmit() {
-    if (!payMethod) { setModalError('Choisissez un mode de paiement.'); return }
-    if (!proofFile) { setModalError('Veuillez joindre le reçu de paiement.'); return }
+    if (!payMethod) { setModalError(q.errMethod); return }
+    if (!proofFile) { setModalError(q.errReceipt); return }
     setModalError('')
     setSubmitting(true)
 
@@ -120,20 +124,19 @@ export default function QuickDonateSection() {
           <div className="text-center mb-10">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/10 border border-accent/30 text-accent text-sm font-medium mb-4">
               <Heart className="w-3.5 h-3.5 fill-current" />
-              Don rapide
+              {q.badge}
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-[var(--tx-1)] mb-3">
-              Contribuer sans créer de compte
+              {q.title}
             </h2>
             <p className="text-[var(--tx-3)] text-base max-w-xl mx-auto">
-              Choisissez un montant et suivez les instructions de paiement.
-              Aucune inscription requise.
+              {q.subtitle}
             </p>
           </div>
 
           {/* Étape 1 : montant */}
           <div className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-2xl p-6 mb-4">
-            <p className="text-[var(--tx-2)] text-sm font-medium mb-4">Montant (MAD)</p>
+            <p className="text-[var(--tx-2)] text-sm font-medium mb-4">{q.amountLabel}</p>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-4">
               {PRESETS.map(v => (
                 <button key={v} onClick={() => pickPreset(v)}
@@ -150,7 +153,7 @@ export default function QuickDonateSection() {
               <div className="flex-1 relative">
                 <input type="number" min="1" step="1" value={custom}
                   onFocus={handleCustomFocus} onChange={handleCustomChange}
-                  placeholder="Montant libre…"
+                  placeholder={q.customAmount}
                   className={`w-full px-4 py-3 bg-[var(--bg-base)] border rounded-xl text-[var(--tx-1)] placeholder-[var(--tx-5)] focus:outline-none transition-all text-sm pr-14 ${
                     selected === -1 ? 'border-accent ring-1 ring-accent/20' : 'border-[var(--bd)]'
                   }`}
@@ -160,7 +163,7 @@ export default function QuickDonateSection() {
               <button onClick={proceed} disabled={!canProceed}
                 className="px-5 py-3 rounded-xl bg-accent text-white font-bold text-sm disabled:opacity-40 hover:bg-accent-hover transition-colors flex items-center gap-2 whitespace-nowrap shadow-md shadow-accent/20">
                 <ArrowRight className="w-4 h-4" />
-                Comment payer
+                {q.howToPay}
               </button>
             </div>
           </div>
@@ -175,10 +178,10 @@ export default function QuickDonateSection() {
                 </div>
                 <div>
                   <h3 className="text-[var(--tx-1)] font-bold text-base">
-                    Don de <span className="text-accent">{finalAmount.toLocaleString('fr-FR')} MAD</span>
+                    {q.donationOf} <span className="text-accent">{finalAmount.toLocaleString('fr-FR')} MAD</span>
                   </h3>
                   <p className="text-[var(--tx-4)] text-xs mt-0.5">
-                    Effectuez le paiement avec les coordonnées ci-dessous
+                    {q.payWithDetails}
                   </p>
                 </div>
               </div>
@@ -189,18 +192,18 @@ export default function QuickDonateSection() {
               {/* Séparateur + deux CTA */}
               <div className="pt-4 border-t border-[var(--bd)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <p className="text-[var(--tx-4)] text-xs text-center sm:text-left">
-                  Vous avez effectué le paiement ? Joignez votre reçu ici.
+                  {q.paidQuestion}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-2 flex-shrink-0">
                   <button onClick={openModal}
                     className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-accent text-white text-sm font-bold hover:bg-accent-hover transition-colors whitespace-nowrap shadow-md shadow-accent/20">
                     <CreditCard className="w-3.5 h-3.5" />
-                    Passer au paiement sans compte
+                    {q.proceedNoAccount}
                   </button>
                   <Link href="/auth/register"
                     className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--bd)] text-[var(--tx-2)] text-sm font-medium hover:border-accent/40 hover:text-accent transition-colors whitespace-nowrap">
                     <UserPlus className="w-3.5 h-3.5" />
-                    Créer un compte gratuit
+                    {q.createFree}
                   </Link>
                 </div>
               </div>
@@ -225,10 +228,10 @@ export default function QuickDonateSection() {
             <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--bd)] flex-shrink-0">
               <div>
                 <h3 className="text-[var(--tx-1)] font-bold text-base leading-tight">
-                  Paiement sans compte
+                  {q.modalTitle}
                 </h3>
                 <p className="text-[var(--tx-4)] text-xs mt-0.5">
-                  Don de{' '}
+                  {q.donationOf}{' '}
                   <span className="text-accent font-semibold">
                     {finalAmount?.toLocaleString('fr-FR')} MAD
                   </span>
@@ -248,17 +251,17 @@ export default function QuickDonateSection() {
                 /* ── Succès ──────────────────────────────────────────── */
                 <div className="text-center py-10">
                   <CheckCircle2 className="w-14 h-14 text-emerald-400 mx-auto mb-4" />
-                  <h4 className="text-xl font-bold text-[var(--tx-1)] mb-2">Reçu envoyé !</h4>
+                  <h4 className="text-xl font-bold text-[var(--tx-1)] mb-2">{q.successTitle}</h4>
                   <p className="text-[var(--tx-3)] text-sm max-w-xs mx-auto leading-relaxed">
-                    Votre paiement de{' '}
+                    {q.successBefore}{' '}
                     <span className="font-bold text-accent">
                       {finalAmount?.toLocaleString('fr-FR')} MAD
                     </span>{' '}
-                    est en cours de vérification. Merci pour votre générosité !
+                    {q.successAfter}
                   </p>
                   <button onClick={closeModal}
                     className="mt-6 px-6 py-2.5 rounded-xl bg-accent text-white text-sm font-bold hover:bg-accent-hover transition-colors">
-                    Fermer
+                    {q.close}
                   </button>
                 </div>
 
@@ -279,10 +282,10 @@ export default function QuickDonateSection() {
                   {/* Mode de paiement */}
                   <div>
                     <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">
-                      Mode de paiement <span className="text-red-400">*</span>
+                      {q.methodLabel} <span className="text-red-400">*</span>
                     </label>
                     <div className="grid grid-cols-2 gap-2">
-                      {PAYMENT_METHODS.map(([val, label]) => (
+                      {PAYMENT_METHODS.map(val => (
                         <label key={val} className={`flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer transition-all ${
                           payMethod === val
                             ? 'border-accent bg-accent/5'
@@ -291,7 +294,7 @@ export default function QuickDonateSection() {
                           <input type="radio" name="modal-method" value={val}
                             checked={payMethod === val} onChange={() => setPayMethod(val)}
                             className="accent-accent flex-shrink-0" />
-                          <span className="text-[var(--tx-1)] text-sm leading-tight">{label}</span>
+                          <span className="text-[var(--tx-1)] text-sm leading-tight">{methods[val] ?? val}</span>
                         </label>
                       ))}
                     </div>
@@ -300,9 +303,9 @@ export default function QuickDonateSection() {
                   {/* Reçu de paiement — obligatoire */}
                   <div>
                     <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">
-                      Reçu de paiement <span className="text-red-400">*</span>
+                      {q.receiptLabel} <span className="text-red-400">*</span>
                       <span className="text-[var(--tx-4)] font-normal ml-1">
-                        (photo / capture d&apos;écran)
+                        {q.receiptHint}
                       </span>
                     </label>
 
@@ -325,7 +328,7 @@ export default function QuickDonateSection() {
                     ) : converting ? (
                       <div className="flex flex-col items-center gap-3 p-6 border-2 border-dashed border-accent/40 rounded-xl bg-accent/5">
                         <Loader2 className="w-8 h-8 text-accent animate-spin" />
-                        <p className="text-accent text-sm font-medium">Conversion en cours…</p>
+                        <p className="text-accent text-sm font-medium">{q.converting}</p>
                       </div>
                     ) : (
                       /* Zone de dépôt — visible uniquement si pas encore d'image */
@@ -334,8 +337,8 @@ export default function QuickDonateSection() {
                           <Upload className="w-5 h-5 text-accent" />
                         </div>
                         <div className="text-center">
-                          <p className="text-[var(--tx-2)] text-sm font-medium">Joindre le reçu</p>
-                          <p className="text-[var(--tx-4)] text-xs mt-0.5">JPG, PNG, HEIC, PDF — max 5 Mo</p>
+                          <p className="text-[var(--tx-2)] text-sm font-medium">{q.attachReceipt}</p>
+                          <p className="text-[var(--tx-4)] text-xs mt-0.5">{q.fileTypes}</p>
                         </div>
                         <input
                           ref={fileInputRef}
@@ -351,27 +354,24 @@ export default function QuickDonateSection() {
                   {/* Infos optionnelles */}
                   <div>
                     <p className="text-sm font-medium text-[var(--tx-2)] mb-2">
-                      Vos informations{' '}
-                      <span className="text-[var(--tx-4)] font-normal">(optionnel)</span>
+                      {q.yourInfo}{' '}
+                      <span className="text-[var(--tx-4)] font-normal">{q.optional}</span>
                     </p>
                     <div className="grid grid-cols-2 gap-3 mb-3">
                       <div>
-                        <label className="block text-xs text-[var(--tx-4)] mb-1">Prénom</label>
+                        <label className="block text-xs text-[var(--tx-4)] mb-1">{q.firstName}</label>
                         <input type="text" value={firstName} onChange={e => setFirstName(e.target.value)}
-                          placeholder="Jean"
                           className="w-full px-3 py-2.5 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent text-sm transition-colors" />
                       </div>
                       <div>
-                        <label className="block text-xs text-[var(--tx-4)] mb-1">Nom</label>
+                        <label className="block text-xs text-[var(--tx-4)] mb-1">{q.lastName}</label>
                         <input type="text" value={lastName} onChange={e => setLastName(e.target.value)}
-                          placeholder="Dupont"
                           className="w-full px-3 py-2.5 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent text-sm transition-colors" />
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs text-[var(--tx-4)] mb-1">Email ou téléphone</label>
+                      <label className="block text-xs text-[var(--tx-4)] mb-1">{q.emailOrPhone}</label>
                       <input type="text" value={contact} onChange={e => setContact(e.target.value)}
-                        placeholder="jean@exemple.com ou +212 6…"
                         className="w-full px-3 py-2.5 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent text-sm transition-colors" />
                     </div>
                   </div>
@@ -384,13 +384,13 @@ export default function QuickDonateSection() {
               <div className="flex gap-3 px-5 py-4 border-t border-[var(--bd)] flex-shrink-0 bg-[var(--bg-card)]">
                 <button onClick={closeModal}
                   className="flex-1 py-2.5 rounded-xl border border-[var(--bd)] text-[var(--tx-3)] text-sm hover:border-accent/40 transition-colors">
-                  Annuler
+                  {q.cancel}
                 </button>
                 <button onClick={handleSubmit} disabled={submitting || converting}
                   className="flex-1 py-2.5 rounded-xl bg-accent text-white font-bold text-sm hover:bg-accent-hover disabled:opacity-60 transition-colors flex items-center justify-center gap-2">
                   {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                   <Heart className="w-4 h-4 fill-current" />
-                  {submitting ? 'Envoi en cours…' : 'Confirmer le paiement'}
+                  {submitting ? q.sending : q.confirm}
                 </button>
               </div>
             )}
