@@ -1,11 +1,19 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Eye, EyeOff, Loader2, Heart, CheckCircle2, ArrowRight } from 'lucide-react'
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { registerMember } from './actions'
 import { useTranslation } from '@/components/I18nProvider'
+
+// Clé publique Turnstile — si absente, le widget n'est pas affiché
+// (le honeypot protège quand même le formulaire).
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+
+const inputCls =
+  'w-full px-4 py-3 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent transition-all text-sm'
 
 export default function RegisterPage() {
   const { t } = useTranslation()
@@ -13,11 +21,16 @@ export default function RegisterPage() {
   const searchParams = useSearchParams()
   const redirectTo   = searchParams.get('redirectTo') ?? '/dashboard'
 
-  const [form,    setForm]    = useState({ fullName: '', email: '', phone: '', password: '', affiliation: '' })
+  const [form,    setForm]    = useState({
+    firstName: '', lastName: '', email: '', phone: '', password: '', affiliation: '',
+  })
+  const [honeypot,       setHoneypot]       = useState('')
+  const [turnstileToken, setTurnstileToken] = useState('')
   const [showPwd, setShowPwd] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error,   setError]   = useState('')
   const [success, setSuccess] = useState(false)
+  const turnstileRef = useRef<TurnstileInstance>(null)
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))
@@ -29,15 +42,21 @@ export default function RegisterPage() {
     setLoading(true)
 
     const result = await registerMember({
-      email:       form.email,
-      password:    form.password,
-      fullName:    form.fullName,
-      phone:       form.phone,
-      affiliation: form.affiliation,
+      email:          form.email,
+      password:       form.password,
+      firstName:      form.firstName,
+      lastName:       form.lastName,
+      phone:          form.phone,
+      affiliation:    form.affiliation,
+      turnstileToken,
+      honeypot,
     })
 
     if (result.error) {
-      setError(result.error)
+      // « BOT » = sentinel renvoyé par l'action → message traduit
+      setError(result.error === 'BOT' ? r.errBot : result.error)
+      turnstileRef.current?.reset()
+      setTurnstileToken('')
       setLoading(false)
       return
     }
@@ -55,7 +74,7 @@ export default function RegisterPage() {
         </div>
         <h2 className="text-xl font-bold text-[var(--tx-1)] mb-2">{r.successTitle}</h2>
         <p className="text-[var(--tx-3)] text-sm mb-1">
-          {r.successWelcome} <span className="text-[var(--tx-1)] font-medium">{form.fullName}</span> !
+          {r.successWelcome} <span className="text-[var(--tx-1)] font-medium">{form.firstName}</span> !
         </p>
         <p className="text-[var(--tx-4)] text-xs mb-2">
           {r.successEmailBefore}{' '}
@@ -108,15 +127,40 @@ export default function RegisterPage() {
           <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-400 text-sm">{error}</div>
         )}
 
-        {/* Nom */}
-        <div>
-          <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">
-            {r.fullName} <span className="text-red-400">*</span>
-          </label>
-          <input name="fullName" type="text" required autoComplete="name"
-            value={form.fullName} onChange={handleChange} placeholder="Mohamed El Fassi"
-            className="w-full px-4 py-3 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent transition-all text-sm"
+        {/* Honeypot anti-robot — invisible pour un humain, rempli par les bots */}
+        <div aria-hidden="true" className="absolute left-[-9999px] w-px h-px overflow-hidden opacity-0">
+          <label htmlFor="website">Ne pas remplir ce champ</label>
+          <input
+            id="website"
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={honeypot}
+            onChange={e => setHoneypot(e.target.value)}
           />
+        </div>
+
+        {/* Prénom + Nom */}
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">
+              {r.firstName} <span className="text-red-400">*</span>
+            </label>
+            <input name="firstName" type="text" required autoComplete="given-name"
+              value={form.firstName} onChange={handleChange} placeholder="Mohamed"
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">
+              {r.lastName} <span className="text-red-400">*</span>
+            </label>
+            <input name="lastName" type="text" required autoComplete="family-name"
+              value={form.lastName} onChange={handleChange} placeholder="El Fassi"
+              className={inputCls}
+            />
+          </div>
         </div>
 
         {/* Email */}
@@ -126,7 +170,7 @@ export default function RegisterPage() {
           </label>
           <input name="email" type="email" required autoComplete="email"
             value={form.email} onChange={handleChange} placeholder="votre@email.com"
-            className="w-full px-4 py-3 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent transition-all text-sm"
+            className={inputCls}
           />
         </div>
 
@@ -137,7 +181,7 @@ export default function RegisterPage() {
           </label>
           <input name="phone" type="tel" required autoComplete="tel"
             value={form.phone} onChange={handleChange} placeholder="+212 6XX XXX XXX"
-            className="w-full px-4 py-3 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent transition-all text-sm"
+            className={inputCls}
           />
         </div>
 
@@ -165,7 +209,7 @@ export default function RegisterPage() {
             <input name="password" type={showPwd ? 'text' : 'password'} required minLength={8}
               autoComplete="new-password" value={form.password} onChange={handleChange}
               placeholder={r.passwordHint}
-              className="w-full px-4 py-3 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent transition-all text-sm pr-12"
+              className={`${inputCls} pr-12`}
             />
             <button type="button" onClick={() => setShowPwd(!showPwd)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--tx-4)] hover:text-[var(--tx-2)] transition-colors">
@@ -186,6 +230,20 @@ export default function RegisterPage() {
             </div>
           )}
         </div>
+
+        {/* Anti-robot Cloudflare Turnstile (affiché si configuré) */}
+        {TURNSTILE_SITE_KEY && (
+          <div className="pt-1">
+            <Turnstile
+              ref={turnstileRef}
+              siteKey={TURNSTILE_SITE_KEY}
+              onSuccess={setTurnstileToken}
+              onExpire={() => setTurnstileToken('')}
+              onError={() => setTurnstileToken('')}
+              options={{ theme: 'auto', size: 'flexible' }}
+            />
+          </div>
+        )}
 
         <button type="submit" disabled={loading}
           className="w-full py-3.5 rounded-xl bg-accent text-white font-bold text-sm hover:bg-accent-hover disabled:opacity-60 transition-all shadow-lg shadow-accent/15 flex items-center justify-center gap-2 mt-2">

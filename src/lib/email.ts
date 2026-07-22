@@ -17,6 +17,12 @@ const gmail = google.gmail({ version: 'v1', auth: oauth2 })
 const FROM = `EEAM Annexe J5 <${process.env.GMAIL_USER}>`
 const SITE  = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 
+// Extrait le prénom d'un nom complet ("Jean Dupont" → "Jean") pour les salutations.
+function firstNameOf(name: string): string {
+  const first = (name ?? '').trim().split(/\s+/)[0]
+  return first || (name ?? '').trim()
+}
+
 // Construit un message MIME (HTML, UTF-8) encodé en base64url pour l'API Gmail.
 function buildRawEmail(opts: { from: string; to: string; subject: string; html: string; replyTo?: string }): string {
   const subject = `=?UTF-8?B?${Buffer.from(opts.subject, 'utf8').toString('base64')}?=`
@@ -116,7 +122,11 @@ export async function sendPaymentConfirmationEmail({
 
   const html = emailWrapper(`
     <h2 style="margin:0 0 8px;color:#0f172a;font-size:22px;">Don confirmé ✓</h2>
-    <p style="margin:0 0 20px;color:#475569;font-size:14px;">Bonjour <strong>${donorName}</strong>,</p>
+    <p style="margin:0 0 12px;color:#475569;font-size:14px;">Bonjour <strong>${firstNameOf(donorName)}</strong>,</p>
+    <p style="margin:0 0 16px;color:#334155;font-size:15px;line-height:1.6;">
+      Nous espérons que vous allez bien. C&apos;est avec joie que nous vous confirmons
+      la bonne réception de votre don.
+    </p>
     <p style="margin:0 0 20px;color:#334155;font-size:15px;line-height:1.6;">
       Votre don de <strong style="color:#BE1E2D;">${formatted}</strong> a été vérifié et validé par notre équipe.
       Que Dieu bénisse votre générosité !
@@ -164,7 +174,7 @@ export async function sendMonthlyReminderEmail({
 
   const html = emailWrapper(`
     <h2 style="margin:0 0 8px;color:#0f172a;font-size:22px;">Rappel — ${month}</h2>
-    <p style="margin:0 0 20px;color:#475569;font-size:14px;">Bonjour <strong>${donorName}</strong>,</p>
+    <p style="margin:0 0 20px;color:#475569;font-size:14px;">Bonjour <strong>${firstNameOf(donorName)}</strong>,</p>
     <p style="margin:0 0 20px;color:#334155;font-size:15px;line-height:1.6;">${msgBody}</p>
     <div style="background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:16px 20px;margin-bottom:24px;">
       <p style="margin:0;color:#854d0e;font-size:13px;">
@@ -198,7 +208,7 @@ export async function sendWelcomeEmail({
 }) {
   const html = emailWrapper(`
     <h2 style="margin:0 0 8px;color:#0f172a;font-size:22px;">Bienvenue dans la communauté 🎉</h2>
-    <p style="margin:0 0 20px;color:#475569;font-size:14px;">Bonjour <strong>${fullName}</strong>,</p>
+    <p style="margin:0 0 20px;color:#475569;font-size:14px;">Bonjour <strong>${firstNameOf(fullName)}</strong>,</p>
     <p style="margin:0 0 20px;color:#334155;font-size:15px;line-height:1.6;">
       Votre compte a été créé avec succès sur la plateforme de dons de
       l&apos;<strong>EEAM Annexe J5</strong>.<br/>
@@ -243,7 +253,7 @@ export async function sendRejectionEmail({
 
   const html = emailWrapper(`
     <h2 style="margin:0 0 8px;color:#0f172a;font-size:22px;">Paiement non validé ⚠️</h2>
-    <p style="margin:0 0 20px;color:#475569;font-size:14px;">Bonjour <strong>${donorName}</strong>,</p>
+    <p style="margin:0 0 20px;color:#475569;font-size:14px;">Bonjour <strong>${firstNameOf(donorName)}</strong>,</p>
     <p style="margin:0 0 20px;color:#334155;font-size:15px;line-height:1.6;">
       Nous avons examiné votre versement de <strong style="color:#BE1E2D;">${formatted}</strong>,
       mais nous n&apos;avons pas pu le valider.
@@ -288,7 +298,7 @@ export async function sendOverdueEmail({
 
   const html = emailWrapper(`
     <h2 style="margin:0 0 8px;color:#0f172a;font-size:22px;">Paiement en retard ⏰</h2>
-    <p style="margin:0 0 20px;color:#475569;font-size:14px;">Bonjour <strong>${donorName}</strong>,</p>
+    <p style="margin:0 0 20px;color:#475569;font-size:14px;">Bonjour <strong>${firstNameOf(donorName)}</strong>,</p>
     <p style="margin:0 0 20px;color:#334155;font-size:15px;line-height:1.6;">
       Votre paiement de <strong style="color:#BE1E2D;">${formatted}</strong> est marqué en retard.
       Nous vous invitons à régulariser votre situation dès que possible.
@@ -332,7 +342,7 @@ export async function sendCompletionEmail({
 
   const html = emailWrapper(`
     <h2 style="margin:0 0 8px;color:#0f172a;font-size:22px;">Engagement complété 🎉</h2>
-    <p style="margin:0 0 20px;color:#475569;font-size:14px;">Bonjour <strong>${donorName}</strong>,</p>
+    <p style="margin:0 0 20px;color:#475569;font-size:14px;">Bonjour <strong>${firstNameOf(donorName)}</strong>,</p>
     <p style="margin:0 0 20px;color:#334155;font-size:15px;line-height:1.6;">
       Félicitations ! Vous avez complété votre engagement pour le pack
       <strong style="color:#1A7A8A;">${packName}</strong>.
@@ -373,7 +383,7 @@ export async function send2FACodeEmail({
 }) {
   const html = emailWrapper(`
     <h2 style="margin:0 0 8px;color:#0f172a;font-size:22px;">Code de vérification 🔐</h2>
-    <p style="margin:0 0 20px;color:#475569;font-size:14px;">Bonjour <strong>${fullName}</strong>,</p>
+    <p style="margin:0 0 20px;color:#475569;font-size:14px;">Bonjour <strong>${firstNameOf(fullName)}</strong>,</p>
     <p style="margin:0 0 20px;color:#334155;font-size:15px;line-height:1.6;">
       Voici votre code de vérification à usage unique.
       Il expire dans <strong>10 minutes</strong>.
