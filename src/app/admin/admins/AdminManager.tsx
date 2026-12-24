@@ -327,7 +327,7 @@ export default function AdminManager({ admins: initialAdmins, currentUserId }: P
             <button
               type="button"
               onClick={() => {
-                const site  = window.location.origin
+                const site  = process.env.NEXT_PUBLIC_SITE_URL || window.location.origin
                 const subj  = encodeURIComponent('Vos identifiants — EEAM Annexe J5')
                 const body  = encodeURIComponent(
                   `Bonjour ${createdInfo.name},\n\n` +
@@ -422,7 +422,7 @@ export default function AdminManager({ admins: initialAdmins, currentUserId }: P
               <button
                 type="button"
                 onClick={() => {
-                  const site = window.location.origin
+                  const site = process.env.NEXT_PUBLIC_SITE_URL || window.location.origin
                   const subj = encodeURIComponent('Réinitialisation de votre mot de passe — EEAM Annexe J5')
                   const body = encodeURIComponent(
                     `Bonjour ${resetTarget.full_name ?? ''},\n\n` +
