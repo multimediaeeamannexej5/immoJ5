@@ -7,7 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import {
   LayoutDashboard, CreditCard, Users,
   ShieldCheck, TrendingUp, LogOut,
-  Heart, Menu, X, Wallet, Newspaper, CalendarCheck,
+  Heart, Menu, X, Wallet, Newspaper, CalendarCheck, RotateCcw,
 } from 'lucide-react'
 import type { AdminRole } from '@/types'
 
@@ -26,6 +26,7 @@ const ADMIN_NAV = [
   { href: '/admin/progress',    icon: TrendingUp,      label: 'Progression', roles: ['super_admin','finance_manager','treasurer'] },
   { href: '/admin/news',        icon: Newspaper,       label: 'Actualités',  roles: ['super_admin','communication_manager','treasurer'] },
   { href: '/admin/commitments', icon: CalendarCheck,   label: 'Engagements', roles: ['super_admin','treasurer'] },
+  { href: '/admin/reset',       icon: RotateCcw,       label: 'Réinitialisation', roles: ['super_admin'] },
 ] as const
 
 const TREASURER_NAV = [

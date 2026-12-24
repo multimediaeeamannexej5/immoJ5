@@ -408,6 +408,39 @@ export async function send2FACodeEmail({
   })
 }
 
+// ── Code de confirmation : réinitialisation des finances (Super Admin) ─────
+export async function sendFinanceResetCodeEmail({
+  toEmail,
+  fullName,
+  code,
+}: {
+  toEmail:  string
+  fullName: string
+  code:     string
+}) {
+  const html = emailWrapper(`
+    <h2 style="margin:0 0 8px;color:#0f172a;font-size:22px;">Réinitialisation des finances ⚠️</h2>
+    <p style="margin:0 0 20px;color:#475569;font-size:14px;">Bonjour <strong>${firstNameOf(fullName)}</strong>,</p>
+    <p style="margin:0 0 20px;color:#334155;font-size:15px;line-height:1.6;">
+      Une réinitialisation des données financières a été demandée depuis votre compte Super Admin.
+      Pour la confirmer, saisissez ce code. Il expire dans <strong>10 minutes</strong>.
+    </p>
+    <div style="background:#fef2f2;border:2px solid #dc2626;border-radius:16px;padding:28px;text-align:center;margin-bottom:24px;">
+      <div style="font-size:42px;font-weight:800;letter-spacing:14px;color:#0f172a;font-family:monospace;">${code}</div>
+    </div>
+    <p style="margin:0;color:#64748b;font-size:13px;">
+      Si vous n&apos;êtes pas à l&apos;origine de cette demande, ne saisissez pas ce code et changez votre mot de passe.
+    </p>
+  `)
+
+  await sendViaGmail({
+    from:    FROM,
+    to:      toEmail,
+    subject: `⚠️ Code de réinitialisation des finances : ${code} — EEAM Annexe J5`,
+    html,
+  })
+}
+
 // ══════════════════════════════════════════════════════════════════════════
 // 8. Test de connexion SMTP (utilitaire admin)
 // ══════════════════════════════════════════════════════════════════════════
