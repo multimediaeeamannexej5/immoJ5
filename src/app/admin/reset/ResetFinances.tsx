@@ -11,13 +11,14 @@ export default function ResetFinances({
   counts,
   backups,
 }: {
-  counts:  { withAccount: number; withoutAccount: number }
+  counts:  { withAccount: number; withoutAccount: number; commitments: number }
   backups: Backup[]
 }) {
   const router = useRouter()
   const [withAccount,    setWithAccount]    = useState(true)
   const [withoutAccount, setWithoutAccount] = useState(true)
   const [resetProgress,  setResetProgress]  = useState(true)
+  const [commitments,    setCommitments]    = useState(true)
   const [backup,         setBackup]         = useState(true)
 
   const [word,        setWord]        = useState('')
@@ -26,9 +27,13 @@ export default function ResetFinances({
   const [maskedEmail, setMaskedEmail] = useState('')
   const [loading,     setLoading]     = useState(false)
   const [error,       setError]       = useState<string | null>(null)
-  const [result,      setResult]      = useState<{ backupId: string | null; donations: number; anonymousDonations: number } | null>(null)
+  const [result,      setResult]      = useState<{ backupId: string | null; donations: number; anonymousDonations: number; commitments: number } | null>(null)
 
-  const nothingChosen = !withAccount && !withoutAccount && !resetProgress
+  const nothingChosen = !withAccount && !withoutAccount && !resetProgress && !commitments
+  const allChosen     = withAccount && withoutAccount && resetProgress && commitments
+  function chooseAll(v: boolean) {
+    setWithAccount(v); setWithoutAccount(v); setResetProgress(v); setCommitments(v)
+  }
 
   async function sendCode() {
     setLoading(true); setError(null)
@@ -41,7 +46,7 @@ export default function ResetFinances({
 
   async function confirm() {
     setLoading(true); setError(null)
-    const res = await confirmFinanceReset({ code, withAccount, withoutAccount, resetProgress, backup })
+    const res = await confirmFinanceReset({ code, withAccount, withoutAccount, resetProgress, commitments, backup })
     setLoading(false)
     if (res.error) { setError(res.error); return }
     setResult(res.result ?? null)
@@ -74,8 +79,8 @@ export default function ResetFinances({
       <div className="flex items-start gap-3 p-4 rounded-2xl bg-red-500/10 border border-red-500/30">
         <ShieldAlert className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
         <p className="text-red-300 text-sm leading-relaxed">
-          Cette action supprime définitivement les paiements choisis. Les comptes donateurs, les comptes admin,
-          les packs, les engagements et les actualités sont conservés.
+          Cette action supprime définitivement les données financières choisies. Les comptes donateurs,
+          les comptes admin, les packs proposés et les actualités ne sont jamais supprimés.
         </p>
       </div>
 
@@ -85,7 +90,8 @@ export default function ResetFinances({
             <CheckCircle2 className="w-5 h-5" /> Réinitialisation terminée
           </div>
           <p className="text-gray-300 text-sm">
-            {result.donations} paiement(s) avec compte et {result.anonymousDonations} paiement(s) sans compte supprimé(s).
+            Supprimé : {result.donations} paiement(s) avec compte, {result.anonymousDonations} paiement(s) sans compte,
+            {' '}{result.commitments} engagement(s).{resetProgress ? ' Progression remise à zéro.' : ''}
           </p>
           {result.backupId && (
             <a href={`/api/finance-backup?id=${result.backupId}`}
@@ -100,6 +106,10 @@ export default function ResetFinances({
           <div className={box}>
             <h2 className="text-white font-semibold mb-3">Que voulez-vous réinitialiser ?</h2>
             <div className="space-y-2">
+              <Option checked={allChosen} onChange={chooseAll} disabled={step === 2}
+                label="Tout supprimer (toutes les finances)"
+                hint="Paiements avec et sans compte, engagements et progression. Les utilisateurs sont conservés." />
+              <div className="h-px bg-[#252637] my-1" />
               <Option checked={withAccount} onChange={setWithAccount} disabled={step === 2}
                 label={`Paiements des donateurs avec compte (${counts.withAccount})`}
                 hint="Tous les dons enregistrés par les donateurs inscrits." />
@@ -109,6 +119,9 @@ export default function ResetFinances({
               <Option checked={resetProgress} onChange={setResetProgress} disabled={step === 2}
                 label="Remettre la barre de progression à zéro"
                 hint="Montant collecté, nombre de dons, paliers et ajustements manuels." />
+              <Option checked={commitments} onChange={setCommitments} disabled={step === 2}
+                label={`Engagements des donateurs (${counts.commitments})`}
+                hint="Les packs choisis par les donateurs. Leurs comptes restent, ils pourront choisir un nouveau pack." />
             </div>
 
             <h2 className="text-white font-semibold mt-5 mb-3">Sauvegarde</h2>

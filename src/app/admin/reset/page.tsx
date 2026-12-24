@@ -13,9 +13,10 @@ export default async function ResetPage() {
     .from('admin_users').select('role').eq('id', user.id).single()
   if (self?.role !== 'super_admin') redirect('/admin')
 
-  const [{ count: withAccount }, { count: withoutAccount }, { data: backups }] = await Promise.all([
+  const [{ count: withAccount }, { count: withoutAccount }, { count: commitments }, { data: backups }] = await Promise.all([
     supabase.from('donations').select('id', { count: 'exact', head: true }),
     supabase.from('anonymous_donations').select('id', { count: 'exact', head: true }),
+    supabase.from('donor_commitments').select('id', { count: 'exact', head: true }),
     supabase.from('finance_backups')
       .select('id, created_at, options, donations, anonymous_donations')
       .order('created_at', { ascending: false })
@@ -36,7 +37,7 @@ export default async function ResetPage() {
         <p className="text-gray-400 text-sm mt-1">Super Admin uniquement</p>
       </div>
       <ResetFinances
-        counts={{ withAccount: withAccount ?? 0, withoutAccount: withoutAccount ?? 0 }}
+        counts={{ withAccount: withAccount ?? 0, withoutAccount: withoutAccount ?? 0, commitments: commitments ?? 0 }}
         backups={backupRows}
       />
     </div>

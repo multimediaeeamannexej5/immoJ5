@@ -81,14 +81,15 @@ export async function confirmFinanceReset(input: {
   withAccount:    boolean
   withoutAccount: boolean
   resetProgress:  boolean
+  commitments:    boolean
   backup:         boolean
 }): Promise<{
   success?: boolean; error?: string
-  result?: { backupId: string | null; donations: number; anonymousDonations: number }
+  result?: { backupId: string | null; donations: number; anonymousDonations: number; commitments: number }
 }> {
   try {
     const { user } = await requireSuperAdmin()
-    if (!input.withAccount && !input.withoutAccount && !input.resetProgress) {
+    if (!input.withAccount && !input.withoutAccount && !input.resetProgress && !input.commitments) {
       return { error: 'Choisissez au moins un élément à réinitialiser.' }
     }
 
@@ -136,6 +137,7 @@ export async function confirmFinanceReset(input: {
       p_with_account:    input.withAccount,
       p_without_account: input.withoutAccount,
       p_reset_progress:  input.resetProgress,
+      p_commitments:     input.commitments,
       p_backup:          input.backup,
     })
     if (error) throw error
@@ -144,14 +146,14 @@ export async function confirmFinanceReset(input: {
       await adminClient.storage.from(BUCKET).remove(proofPaths.slice(i, i + 100))
     }
 
-    for (const p of ['/admin', '/admin/donations', '/admin/progress', '/admin/users', '/admin/reset', '/']) {
+    for (const p of ['/admin', '/admin/donations', '/admin/progress', '/admin/users', '/admin/commitments', '/dashboard', '/admin/reset', '/']) {
       revalidatePath(p)
     }
 
-    const r = res as { backup_id: string | null; donations: number; anonymous_donations: number }
+    const r = res as { backup_id: string | null; donations: number; anonymous_donations: number; commitments: number }
     return {
       success: true,
-      result: { backupId: r.backup_id, donations: r.donations, anonymousDonations: r.anonymous_donations },
+      result: { backupId: r.backup_id, donations: r.donations, anonymousDonations: r.anonymous_donations, commitments: r.commitments },
     }
   } catch (err) {
     console.error('[confirmFinanceReset]', err)
