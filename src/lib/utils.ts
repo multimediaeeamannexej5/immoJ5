@@ -51,3 +51,21 @@ export const STATUS_COLORS: Record<string, string> = {
   rejected:  'bg-red-500/20 text-red-400 border-red-500/30',
   overdue:   'bg-orange-500/20 text-orange-400 border-orange-500/30',
 }
+
+/**
+ * Prix figé : un donateur garde le prix de son pack au jour où il l'a pris,
+ * même si le pack est modifié ensuite. Remplace les montants du pack par ceux
+ * enregistrés sur l'engagement.
+ */
+export function withLockedPrice<T>(commitment: T): T {
+  const c = commitment as any
+  if (!c?.donation_packs) return commitment
+  return {
+    ...c,
+    donation_packs: {
+      ...c.donation_packs,
+      monthly_amount: c.monthly_amount ?? c.donation_packs.monthly_amount,
+      total_cost:     c.total_cost     ?? c.donation_packs.total_cost,
+    },
+  }
+}

@@ -3,6 +3,7 @@ import './globals.css'
 import { config } from '@fortawesome/fontawesome-svg-core'
 import '@fortawesome/fontawesome-svg-core/styles.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
+import FaqBot from '@/components/faq/FaqBot'
 import CookieBanner from '@/components/CookieBanner'
 import { I18nProvider } from '@/components/I18nProvider'
 import { getI18n } from '@/i18n/server'
@@ -98,6 +99,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <I18nProvider locale={locale} dict={t}>
           <ThemeProvider>
             {children}
+            <FaqBot />
             <CookieBanner />
           </ThemeProvider>
         </I18nProvider>

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { withLockedPrice } from '@/lib/utils'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import FirstTimeDonor from './FirstTimeDonor'
@@ -63,7 +64,7 @@ export default async function DonatePage() {
 
       {commitment ? (
         <MonthlyPayment
-          commitment={commitment as any}
+          commitment={withLockedPrice(commitment) as any}
           totalValidated={totalValidated}
           paidThisMonth={paidThisMonth}
           packs={packs ?? []}

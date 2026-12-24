@@ -72,7 +72,7 @@ export async function validateDonation(donationId: string, adminNotes?: string) 
 
       if (email) {
         // Confirmation de paiement
-        sendPaymentConfirmationEmail({
+        await sendPaymentConfirmationEmail({
           toEmail: email, donorName: name,
           amount: Number(donation.amount), donationId,
         }).catch(console.error)
@@ -80,7 +80,7 @@ export async function validateDonation(donationId: string, adminNotes?: string) 
         // Vérifier si l'engagement est entièrement payé
         const { data: commitment } = await supabase
           .from('donor_commitments')
-          .select('id, donation_packs!donor_commitments_pack_id_fkey(name, total_cost)')
+          .select('id, status, total_cost, donation_packs!donor_commitments_pack_id_fkey(name, total_cost)')
           .eq('user_id', donation.user_id)
           .neq('status', 'inactive')
           .maybeSingle()
@@ -88,7 +88,7 @@ export async function validateDonation(donationId: string, adminNotes?: string) 
         // Cast: Supabase FK join peut retourner objet ou tableau
         const packData = commitment?.donation_packs as unknown as { name: string; total_cost: number } | null
         if (packData) {
-          const packTotal = Number(packData.total_cost)
+          const packTotal = Number(commitment?.total_cost ?? packData.total_cost)
           const { data: allValidated } = await supabase
             .from('donations')
             .select('amount')
@@ -97,14 +97,14 @@ export async function validateDonation(donationId: string, adminNotes?: string) 
 
           const totalValidated = (allValidated ?? []).reduce((s: number, d: { amount: number | string }) => s + Number(d.amount), 0)
 
-          if (packTotal > 0 && totalValidated >= packTotal) {
+          if (packTotal > 0 && totalValidated >= packTotal && commitment?.status !== 'completed') {
             // Marquer l'engagement comme complété
             const commitmentId = (commitment as unknown as { id: string }).id
             await supabase.from('donor_commitments')
               .update({ status: 'completed', updated_at: new Date().toISOString() })
               .eq('id', commitmentId)
 
-            sendCompletionEmail({
+            await sendCompletionEmail({
               toEmail: email, donorName: name,
               packName: packData.name,
               totalAmount: packTotal,
@@ -150,7 +150,7 @@ export async function rejectDonation(donationId: string, adminNotes: string) {
       ])
       const email = userData.data?.user?.email
       if (email) {
-        sendRejectionEmail({
+        await sendRejectionEmail({
           toEmail:    email,
           donorName:  profileRes.data?.full_name ?? 'Donateur',
           amount:     Number(donation.amount),
@@ -195,7 +195,7 @@ export async function markDonationOverdue(donationId: string) {
       ])
       const email = userData.data?.user?.email
       if (email) {
-        sendOverdueEmail({
+        await sendOverdueEmail({
           toEmail:   email,
           donorName: profileRes.data?.full_name ?? 'Donateur',
           amount:    Number(donation.amount),

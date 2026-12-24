@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
   // Tous les engagements actifs avec profil
   const { data: commitments, error } = await supabase
     .from('donor_commitments')
-    .select('user_id, donation_packs(name, monthly_amount), profiles(full_name)')
+    .select('user_id, donation_packs!donor_commitments_pack_id_fkey(name, monthly_amount), profiles(full_name)')
     .eq('status', 'active')
 
   if (error) {

@@ -1,31 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
-import { formatMAD } from '@/lib/utils'
-import { CheckCircle2, XCircle, RefreshCw, Users } from 'lucide-react'
-import { approvePackChange, rejectPackChange } from './actions'
+import { formatMAD, withLockedPrice } from '@/lib/utils'
+import { RefreshCw, Users } from 'lucide-react'
+import DecisionButtons from './DecisionButtons'
 
 export const revalidate = 0
-
-function ApproveBtn({ id }: { id: string }) {
-  return (
-    <form action={async () => { 'use server'; await approvePackChange(id) }}>
-      <button type="submit"
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-medium hover:bg-emerald-500/20 transition-colors">
-        <CheckCircle2 className="w-3.5 h-3.5" /> Approuver
-      </button>
-    </form>
-  )
-}
-
-function RejectBtn({ id }: { id: string }) {
-  return (
-    <form action={async () => { 'use server'; await rejectPackChange(id) }}>
-      <button type="submit"
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/25 text-red-400 text-xs font-medium hover:bg-red-500/20 transition-colors">
-        <XCircle className="w-3.5 h-3.5" /> Refuser
-      </button>
-    </form>
-  )
-}
 
 export default async function CommitmentsPage() {
   const supabase = await createClient()
@@ -33,14 +11,14 @@ export default async function CommitmentsPage() {
   const { data: commitments } = await supabase
     .from('donor_commitments')
     .select(`
-      id, status, change_note, change_requested_at, created_at,
+      id, status, monthly_amount, total_cost, change_note, change_requested_at, created_at,
       donation_packs!donor_commitments_pack_id_fkey(name, monthly_amount, total_cost),
       requested_pack:donation_packs!donor_commitments_requested_pack_id_fkey(name, monthly_amount),
       profiles(full_name)
     `)
     .order('change_requested_at', { ascending: false, nullsFirst: false })
 
-  const all       = commitments ?? []
+  const all       = (commitments ?? []).map(c => withLockedPrice(c))
   const pending   = all.filter(c => c.status === 'change_requested')
   const active    = all.filter(c => c.status === 'active')
 
@@ -90,10 +68,7 @@ export default async function CommitmentsPage() {
                         </p>
                       )}
                     </div>
-                    <div className="flex gap-2">
-                      <ApproveBtn id={c.id} />
-                      <RejectBtn  id={c.id} />
-                    </div>
+                    <DecisionButtons id={c.id} />
                   </div>
                 </div>
               )

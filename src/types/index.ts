@@ -81,7 +81,7 @@ export type Testimonial = {
   created_at: string
 }
 
-export type CommitmentStatus = 'active' | 'change_requested' | 'inactive'
+export type CommitmentStatus = 'active' | 'change_requested' | 'inactive' | 'completed'
 
 export type DonorCommitment = {
   id: string
@@ -95,6 +95,8 @@ export type DonorCommitment = {
   approved_at: string | null
   created_at: string
   updated_at: string
+  monthly_amount?: number | null   // prix figé à la souscription
+  total_cost?: number | null
   donation_packs?: Pick<DonationPack, 'id' | 'name' | 'total_cost' | 'monthly_amount' | 'description'>
 }
 
@@ -110,4 +112,17 @@ export type NewsPost = {
   published_at: string | null
   created_at: string
   updated_at: string
+}
+
+export type FaqItem = {
+  id: string
+  question_fr: string
+  answer_fr: string
+  link_label_fr: string | null
+  question_en: string | null
+  answer_en: string | null
+  link_label_en: string | null
+  link_url: string | null
+  is_active: boolean
+  sort_order: number
 }

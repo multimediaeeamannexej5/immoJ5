@@ -491,6 +491,42 @@ export async function sendStaffPackChangeEmail({
   })
 }
 
+/** Réponse à une demande de changement de pack */
+export async function sendPackChangeDecisionEmail({
+  toEmail, donorName, approved, currentPack, requestedPack, monthlyAmount,
+}: {
+  toEmail:       string
+  donorName:     string
+  approved:      boolean
+  currentPack:   string
+  requestedPack: string
+  monthlyAmount: number   // mensualité du pack en vigueur après la décision
+}) {
+  const html = emailWrapper(`
+    <h2 style="margin:0 0 8px;color:#0f172a;font-size:22px;">${approved ? 'Changement de pack accepté' : 'Changement de pack refusé'}</h2>
+    <p style="margin:0 0 12px;color:#475569;font-size:14px;">Bonjour <strong>${esc(firstNameOf(donorName))}</strong>,</p>
+    <p style="margin:0 0 16px;color:#334155;font-size:15px;line-height:1.6;">
+      ${approved
+        ? `Votre demande a été acceptée : vous passez du pack <strong>${esc(currentPack)}</strong> au pack <strong>${esc(requestedPack)}</strong>.`
+        : `Votre demande pour passer au pack <strong>${esc(requestedPack)}</strong> n'a pas été acceptée. Vous gardez votre pack actuel, <strong>${esc(currentPack)}</strong>.`}
+    </p>
+    <p style="margin:0 0 24px;color:#334155;font-size:15px;line-height:1.6;">
+      Votre mensualité est de <strong style="color:#BE1E2D;">${mad(monthlyAmount)}</strong>.
+    </p>
+    <a href="${SITE}/dashboard" style="${btnStyle}">Voir mon espace donateur</a>
+    <p style="margin:24px 0 0;color:#94a3b8;font-size:12px;">
+      Une question ? Écrivez-nous à <a href="mailto:${process.env.GMAIL_USER}" style="color:#1A7A8A;">${process.env.GMAIL_USER}</a>
+    </p>
+  `)
+
+  await sendViaGmail({
+    from:    FROM,
+    to:      toEmail,
+    subject: `${approved ? 'Votre changement de pack est accepté' : 'Votre demande de changement de pack'} — EEAM Annexe J5`,
+    html,
+  })
+}
+
 /** Prévient un donateur que son compte a été supprimé */
 export async function sendDonorDeletionEmail({
   toEmail, donorName, reason,

@@ -162,14 +162,14 @@ export async function submitMonthlyPayment(formData: FormData): Promise<{
     const adminClient = createAdminClient()
     const { data: commitment } = await adminClient
       .from('donor_commitments')
-      .select('pack_id, donation_packs!donor_commitments_pack_id_fkey(monthly_amount)')
+      .select('pack_id, monthly_amount, donation_packs!donor_commitments_pack_id_fkey(monthly_amount)')
       .eq('user_id', user.id)
       .neq('status', 'inactive')
       .maybeSingle()
     const packInfo = commitment?.donation_packs as unknown as { monthly_amount: number } | null
     if (!commitment || !packInfo) return { error: 'Aucun engagement en cours.' }
     const commitmentPackId = commitment.pack_id as string
-    const monthlyAmount    = Number(packInfo.monthly_amount)
+    const monthlyAmount    = Number(commitment.monthly_amount ?? packInfo.monthly_amount)
 
     // Upload du reçu via service_role
     const proofUrl = await uploadProof(proofFile, `users/${user.id}`)

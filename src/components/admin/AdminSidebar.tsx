@@ -7,7 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import {
   LayoutDashboard, CreditCard, Users,
   ShieldCheck, TrendingUp, LogOut,
-  Heart, Menu, X, Wallet, Newspaper, CalendarCheck, RotateCcw,
+  Heart, Menu, X, Wallet, Newspaper, CalendarCheck, RotateCcw, Package, Bot,
 } from 'lucide-react'
 import type { AdminRole } from '@/types'
 
@@ -26,6 +26,8 @@ const ADMIN_NAV = [
   { href: '/admin/progress',    icon: TrendingUp,      label: 'Progression', roles: ['super_admin','finance_manager','treasurer'] },
   { href: '/admin/news',        icon: Newspaper,       label: 'Actualités',  roles: ['super_admin','communication_manager','treasurer'] },
   { href: '/admin/commitments', icon: CalendarCheck,   label: 'Engagements', roles: ['super_admin','treasurer'] },
+  { href: '/admin/packs',       icon: Package,         label: 'Packs',       roles: ['super_admin','treasurer'] },
+  { href: '/admin/faq',         icon: Bot,             label: 'Questions du robot', roles: ['super_admin','communication_manager'] },
   { href: '/admin/reset',       icon: RotateCcw,       label: 'Réinitialisation', roles: ['super_admin'] },
 ] as const
 
@@ -86,7 +88,7 @@ export default function AdminSidebar({ role, fullName, email, base = '/admin' }:
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 p-3 space-y-0.5">
+      <nav className="flex-1 min-h-0 overflow-y-auto p-3 space-y-0.5">
         {(links as readonly { href: string; icon: React.ElementType; label: string }[]).map(({ href, icon: Icon, label }) => {
           const active = isActive(href)
           return (

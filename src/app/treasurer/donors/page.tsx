@@ -19,7 +19,7 @@ export default async function TreasurerDonorsPage() {
       *,
       donations(id, amount, status, payment_method, created_at, notes, proof_url),
       donor_commitments(
-        status,
+        status, total_cost, monthly_amount,
         donation_packs!donor_commitments_pack_id_fkey(name, total_cost, monthly_amount)
       )
     `)
@@ -45,13 +45,13 @@ export default async function TreasurerDonorsPage() {
     const totalValidated = validated.reduce((s, d) => s + Number(d.amount), 0)
 
     const raw = p.donor_commitments
-    const commitments: Array<{ status: string; donation_packs?: { name: string; total_cost: number; monthly_amount: number } | null }> =
+    const commitments: Array<{ status: string; total_cost?: number | null; donation_packs?: { name: string; total_cost: number; monthly_amount: number } | null }> =
       Array.isArray(raw) ? raw : raw != null ? [raw] : []
 
     const activeCommitment = commitments.find((c) => c.status !== 'inactive') ?? null
     const pack      = activeCommitment?.donation_packs ?? null
     const packName  = pack?.name       ?? null
-    const packTotal = pack?.total_cost ?? null
+    const packTotal = activeCommitment?.total_cost ?? pack?.total_cost ?? null
     const progressPct = packTotal
       ? Math.min(100, Math.round(totalValidated / packTotal * 100))
       : null

@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { withLockedPrice } from '@/lib/utils'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import DonorHub from './DonorHub'
@@ -47,7 +48,7 @@ export default async function DashboardPage() {
           profile={profileRes.data as any}
           email={user.email ?? ''}
           donations={(donationsRes.data ?? []) as any}
-          commitment={commitmentRes.data as any}
+          commitment={withLockedPrice(commitmentRes.data) as any}
           packs={(packsRes.data ?? []) as any}
         />
       </div>
