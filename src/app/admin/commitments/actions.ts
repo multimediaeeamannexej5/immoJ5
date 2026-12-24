@@ -7,8 +7,11 @@ async function assertAdmin() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Non authentifié', supabase: null, user: null }
-  const { data } = await supabase.from('admin_users').select('id').eq('id', user.id).single()
-  if (!data) return { error: 'Accès refusé', supabase: null, user: null }
+  const { data } = await supabase.from('admin_users').select('role').eq('id', user.id).single()
+  // Seuls le Super Admin et le Trésorier traitent les changements de pack
+  if (!data || !['super_admin', 'treasurer'].includes(data.role)) {
+    return { error: 'Accès refusé', supabase: null, user: null }
+  }
   return { error: null, supabase, user }
 }
 

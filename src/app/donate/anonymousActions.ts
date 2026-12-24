@@ -1,6 +1,8 @@
 'use server'
 
 import { createAdminClient } from '@/lib/supabase/admin'
+import { PAYMENT_METHOD_LABELS } from '@/lib/utils'
+import { notifyNewPayment } from '@/lib/notifyStaff'
 
 export async function submitAnonymousDonation(formData: FormData): Promise<{
   success?: boolean
@@ -15,7 +17,7 @@ export async function submitAnonymousDonation(formData: FormData): Promise<{
     const contact   = (formData.get('contact')   as string).trim() || null
 
     if (!amount || amount <= 0)         return { error: 'Montant invalide.' }
-    if (!method)                        return { error: 'Mode de paiement requis.' }
+    if (!PAYMENT_METHOD_LABELS[method]) return { error: 'Mode de paiement requis.' }
     if (!proof || proof.size === 0)     return { error: 'Reçu de paiement requis.' }
     if (proof.size > 5 * 1024 * 1024)  return { error: 'Fichier trop grand (max 5 Mo).' }
 
@@ -54,6 +56,13 @@ export async function submitAnonymousDonation(formData: FormData): Promise<{
       })
 
     if (insertErr) return { error: insertErr.message }
+
+    await notifyNewPayment({
+      source:    'anonymous',
+      donorName: [firstName, lastName].filter(Boolean).join(' ') || 'Donateur anonyme',
+      amount,
+      method,
+    })
 
     return { success: true }
   } catch (err) {

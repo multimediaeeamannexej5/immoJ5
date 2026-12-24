@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import type { CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { TFA_COOKIE, verifyTfaCookie } from '@/lib/tfa'
 
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -34,7 +35,8 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser()
 
-  const tfa_verified    = request.cookies.get('tfa_v')?.value === '1'
+  // Cookie 2FA signé et lié à l'utilisateur (voir src/lib/tfa.ts)
+  const tfa_verified    = await verifyTfaCookie(request.cookies.get(TFA_COOKIE)?.value, user?.id)
   const is2FAPage       = pathname === '/auth/2fa'
   // isAuthPage excludes /auth/2fa (handled separately below)
   const isAuthPage      = pathname.startsWith('/auth/') && !is2FAPage

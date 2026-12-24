@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { PAYMENT_METHOD_LABELS } from '@/lib/utils'
+import { notifyNewPayment } from '@/lib/notifyStaff'
 
 // Rôles autorisés à valider / rejeter un paiement
 const ALLOWED_ROLES = ['super_admin', 'treasurer'] as const
@@ -129,6 +130,14 @@ export async function recordPayment(formData: FormData): Promise<{ success?: boo
       recorded_by:     user.id,
     })
     if (insertErr) return { error: insertErr.message }
+
+    await notifyNewPayment({
+      source:    'finance_manager',
+      donorName: [firstName, lastName].filter(Boolean).join(' ') || 'Donateur non renseigné',
+      amount,
+      method,
+      notes,
+    })
 
     refresh()
     return { success: true }

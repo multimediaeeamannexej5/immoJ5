@@ -282,7 +282,7 @@ export async function deleteAdminAccount(adminId: string) {
 
 // ─── Mise à jour manuelle de la progression ───────────────────────────────────
 export async function manualProgressUpdate(amount: number, note: string) {
-  const { user, supabase } = await requireAdmin()
+  const { user, supabase } = await requireAdmin('validator')
 
   const { data: progress, error: fetchErr } = await supabase
     .from('project_progress').select('id, total_collected').limit(1).single()

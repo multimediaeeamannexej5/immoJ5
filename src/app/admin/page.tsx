@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { formatMAD, formatNumber, progressPercent, STATUS_LABELS, STATUS_COLORS } from '@/lib/utils'
-import { TrendingUp, Users, Clock, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react'
+import { TrendingUp, Users, Clock, CheckCircle2, XCircle, AlertTriangle, RefreshCw, Bell, UserCheck } from 'lucide-react'
 
 export const revalidate = 30
 
@@ -10,13 +10,16 @@ export default async function AdminDashboard() {
 
   // Finance manager n'a pas accès au dashboard — redirigé vers ses pages
   const { data: { user } } = await supabase.auth.getUser()
+  let role: string | null = null
   if (user) {
     const { data: adminData } = await supabase
       .from('admin_users').select('role').eq('id', user.id).single()
-    if (adminData?.role === 'finance_manager') redirect('/admin/donations')
+    role = adminData?.role ?? null
+    if (role === 'finance_manager') redirect('/admin/donations')
   }
+  const isValidator = role === 'super_admin' || role === 'treasurer'
 
-  const [progressRes, statsRes, recentRes] = await Promise.all([
+  const [progressRes, statsRes, recentRes, anonPendingRes, packChangesRes, adminIdsRes, profilesRes, commitmentsRes] = await Promise.all([
     supabase.from('project_progress').select('*').limit(1).single(),
     supabase.from('donations').select('status, amount'),
     supabase
@@ -24,7 +27,21 @@ export default async function AdminDashboard() {
       .select('*, profiles(full_name), donation_packs(name)')
       .order('created_at', { ascending: false })
       .limit(8),
+    supabase.from('anonymous_donations').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    supabase.from('donor_commitments').select('id', { count: 'exact', head: true }).eq('status', 'change_requested'),
+    supabase.from('admin_users').select('id'),
+    supabase.from('profiles').select('id, created_at'),
+    supabase.from('donor_commitments').select('user_id, status'),
   ])
+
+  // ── Aperçu des donateurs inscrits (comptes admin exclus) ─────────────
+  const adminIds      = new Set((adminIdsRes.data ?? []).map(a => a.id))
+  const donorProfiles = (profilesRes.data ?? []).filter(p => !adminIds.has(p.id))
+  const monthStart    = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString()
+  const newThisMonth  = donorProfiles.filter(p => p.created_at >= monthStart).length
+  const withPack      = new Set((commitmentsRes.data ?? []).filter(c => c.status !== 'inactive').map(c => c.user_id)).size
+  const anonPending   = anonPendingRes.count ?? 0
+  const packChanges   = packChangesRes.count ?? 0
 
   const progress  = progressRes.data
   const donations = statsRes.data ?? []
@@ -42,6 +59,58 @@ export default async function AdminDashboard() {
         <h1 className="text-2xl font-bold text-white">Dashboard</h1>
         <p className="text-gray-400 text-sm mt-1">Vue d&apos;ensemble du projet Church</p>
       </div>
+
+      {/* À traiter (Super Admin / Trésorier) */}
+      {isValidator && (pending + anonPending > 0 || packChanges > 0) && (
+        <div className="grid sm:grid-cols-2 gap-4 mb-6">
+          {pending + anonPending > 0 && (
+            <a href="/admin/donations"
+              className="flex items-center gap-3 p-4 rounded-2xl bg-yellow-500/10 border border-yellow-500/30 hover:bg-yellow-500/15 transition-colors">
+              <Bell className="w-5 h-5 text-yellow-400 flex-shrink-0" />
+              <div>
+                <div className="text-yellow-300 font-semibold text-sm">
+                  {pending + anonPending} paiement(s) à valider
+                </div>
+                <div className="text-gray-400 text-xs">
+                  {pending} avec compte · {anonPending} sans compte ou saisis par l&apos;équipe
+                </div>
+              </div>
+            </a>
+          )}
+          {packChanges > 0 && (
+            <a href="/admin/commitments"
+              className="flex items-center gap-3 p-4 rounded-2xl bg-sky-500/10 border border-sky-500/30 hover:bg-sky-500/15 transition-colors">
+              <RefreshCw className="w-5 h-5 text-sky-400 flex-shrink-0" />
+              <div>
+                <div className="text-sky-300 font-semibold text-sm">
+                  {packChanges} demande(s) de changement de pack
+                </div>
+                <div className="text-gray-400 text-xs">À approuver ou refuser</div>
+              </div>
+            </a>
+          )}
+        </div>
+      )}
+
+      {/* Aperçu des donateurs inscrits */}
+      <a href="/admin/users"
+        className="grid grid-cols-3 gap-4 bg-[#14151E] border border-[#252637] rounded-2xl p-5 mb-6 hover:border-accent/40 transition-colors">
+        <div>
+          <Users className="w-5 h-5 text-accent mb-2" />
+          <div className="text-2xl font-bold text-white">{donorProfiles.length}</div>
+          <div className="text-gray-500 text-xs mt-1">Donateurs inscrits</div>
+        </div>
+        <div>
+          <UserCheck className="w-5 h-5 text-emerald-400 mb-2" />
+          <div className="text-2xl font-bold text-white">{withPack}</div>
+          <div className="text-gray-500 text-xs mt-1">Avec un pack en cours</div>
+        </div>
+        <div>
+          <TrendingUp className="w-5 h-5 text-sky-400 mb-2" />
+          <div className="text-2xl font-bold text-white">{newThisMonth}</div>
+          <div className="text-gray-500 text-xs mt-1">Inscrits ce mois-ci</div>
+        </div>
+      </a>
 
       {/* Progress card */}
       <div className="bg-[#14151E] border border-[#252637] rounded-2xl p-6 mb-6">

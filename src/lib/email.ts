@@ -408,6 +408,89 @@ export async function send2FACodeEmail({
   })
 }
 
+// ── Notifications à l'équipe (Super Admin + Trésorier) ─────────────────────
+// Les noms et notes viennent des donateurs : on les échappe avant de les
+// mettre dans le HTML.
+function esc(v: string | null | undefined): string {
+  return String(v ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+}
+function mad(amount: number): string {
+  return new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD', minimumFractionDigits: 2 }).format(amount)
+}
+
+/** Nouveau paiement à valider (donateur avec ou sans compte, ou saisi par le Responsable financier) */
+export async function sendStaffNewPaymentEmail({
+  to, source, donorName, amount, method, notes,
+}: {
+  to:        string[]
+  source:    'donor' | 'anonymous' | 'finance_manager'
+  donorName: string
+  amount:    number
+  method:    string
+  notes?:    string | null
+}) {
+  if (!to.length) return
+  const origin = {
+    donor:           'Un donateur inscrit a envoyé un paiement.',
+    anonymous:       'Un don sans compte vient d’être envoyé.',
+    finance_manager: 'Le Responsable financier a enregistré un paiement.',
+  }[source]
+
+  const html = emailWrapper(`
+    <h2 style="margin:0 0 8px;color:#0f172a;font-size:22px;">Nouveau paiement à valider</h2>
+    <p style="margin:0 0 16px;color:#334155;font-size:15px;line-height:1.6;">${origin}</p>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:14px;color:#334155;">
+      <tr><td style="padding:6px 0;color:#64748b;">Donateur</td><td style="padding:6px 0;"><strong>${esc(donorName)}</strong></td></tr>
+      <tr><td style="padding:6px 0;color:#64748b;">Montant</td><td style="padding:6px 0;"><strong style="color:#BE1E2D;">${mad(amount)}</strong></td></tr>
+      <tr><td style="padding:6px 0;color:#64748b;">Mode de paiement</td><td style="padding:6px 0;">${esc(method)}</td></tr>
+      ${notes ? `<tr><td style="padding:6px 0;color:#64748b;">Note</td><td style="padding:6px 0;">${esc(notes)}</td></tr>` : ''}
+    </table>
+    <p style="margin:0 0 20px;color:#334155;font-size:14px;">Vérifiez le reçu puis validez ou rejetez le paiement.</p>
+    <a href="${SITE}/admin/donations" style="${btnStyle}">Ouvrir les dons</a>
+  `)
+
+  await sendViaGmail({
+    from:    FROM,
+    to:      to.join(', '),
+    subject: `Nouveau paiement à valider : ${mad(amount)} — EEAM Annexe J5`,
+    html,
+  })
+}
+
+/** Demande de changement de pack d'un donateur */
+export async function sendStaffPackChangeEmail({
+  to, donorName, currentPack, requestedPack, note,
+}: {
+  to:            string[]
+  donorName:     string
+  currentPack:   string
+  requestedPack: string
+  note?:         string | null
+}) {
+  if (!to.length) return
+  const html = emailWrapper(`
+    <h2 style="margin:0 0 8px;color:#0f172a;font-size:22px;">Demande de changement de pack</h2>
+    <p style="margin:0 0 16px;color:#334155;font-size:15px;line-height:1.6;">
+      <strong>${esc(donorName)}</strong> souhaite changer de pack.
+    </p>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:14px;color:#334155;">
+      <tr><td style="padding:6px 0;color:#64748b;">Pack actuel</td><td style="padding:6px 0;">${esc(currentPack)}</td></tr>
+      <tr><td style="padding:6px 0;color:#64748b;">Pack demandé</td><td style="padding:6px 0;"><strong>${esc(requestedPack)}</strong></td></tr>
+      ${note ? `<tr><td style="padding:6px 0;color:#64748b;">Message</td><td style="padding:6px 0;">${esc(note)}</td></tr>` : ''}
+    </table>
+    <a href="${SITE}/admin/commitments" style="${btnStyle}">Voir la demande</a>
+  `)
+
+  await sendViaGmail({
+    from:    FROM,
+    to:      to.join(', '),
+    subject: `Demande de changement de pack — ${donorName} — EEAM Annexe J5`,
+    html,
+  })
+}
+
 // ── Code de confirmation : réinitialisation des finances (Super Admin) ─────
 export async function sendFinanceResetCodeEmail({
   toEmail,

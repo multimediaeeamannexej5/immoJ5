@@ -3,10 +3,14 @@
 import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { randomInt } from 'crypto'
 import { send2FACodeEmail } from '@/lib/email'
+import { TFA_COOKIE, TFA_MAX_AGE_S, signTfaCookie } from '@/lib/tfa'
+
+const MAX_ATTEMPTS = 5
 
 function generateCode(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString()
+  return randomInt(100000, 1000000).toString()
 }
 
 // ─── Masquer un email (ex: j***e@gmail.com) ───────────────────────────────────
@@ -88,17 +92,33 @@ export async function verify2FACode(code: string): Promise<{
     const adminClient = createAdminClient()
     const now = new Date().toISOString()
 
-    // Chercher un code valide (non utilisé, non expiré)
+    // Dernier code valide (non utilisé, non expiré) de cet utilisateur
     const { data: record } = await adminClient
       .from('two_factor_codes')
-      .select('id')
+      .select('id, code, attempts')
       .eq('user_id', user.id)
-      .eq('code',    code.trim())
       .eq('used',    false)
       .gte('expires_at', now)
-      .single()
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
 
     if (!record) return { success: false, error: 'Code incorrect ou expiré.' }
+
+    // Limite d'essais : sans elle, un code à 6 chiffres peut être deviné en boucle
+    if (record.code !== code.trim()) {
+      const attempts = (record.attempts ?? 0) + 1
+      await adminClient
+        .from('two_factor_codes')
+        .update({ attempts, used: attempts >= MAX_ATTEMPTS })
+        .eq('id', record.id)
+      return {
+        success: false,
+        error: attempts >= MAX_ATTEMPTS
+          ? 'Trop de tentatives. Demandez un nouveau code.'
+          : 'Code incorrect ou expiré.',
+      }
+    }
 
     // Marquer le code comme utilisé
     await adminClient
@@ -106,13 +126,13 @@ export async function verify2FACode(code: string): Promise<{
       .update({ used: true })
       .eq('id', record.id)
 
-    // Poser le cookie tfa_v=1
+    // Poser le cookie 2FA signé (lié à cet utilisateur, 24 h)
     const cookieStore = await cookies()
-    cookieStore.set('tfa_v', '1', {
+    cookieStore.set(TFA_COOKIE, await signTfaCookie(user.id), {
       httpOnly: true,
       secure:   process.env.NODE_ENV === 'production',
       sameSite: 'lax',
-      maxAge:   24 * 60 * 60, // 24 h
+      maxAge:   TFA_MAX_AGE_S,
       path:     '/',
     })
 

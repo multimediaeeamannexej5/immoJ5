@@ -17,10 +17,19 @@ const CASH_CONTACT = {
   address:  'Rabat, Maroc',
 } as const
 
-export default function PaymentContacts() {
+/**
+ * method (optionnel) : le mode choisi par le donateur. Une fois choisi, on
+ * n'affiche que les coordonnées utiles, mises en avant, pour qu'il ne les
+ * cherche pas : RIB pour un virement, bénéficiaire pour Cash Plus, Wafacash,
+ * Western Union, MoneyGram ou paiement direct.
+ */
+export default function PaymentContacts({ method }: { method?: string } = {}) {
   const { t } = useTranslation()
   const p = t.donate.payment
   const [copied, setCopied] = useState(false)
+  const showBank = !method || method === 'bank_transfer'
+  const showCash = !method || method !== 'bank_transfer'
+  const methodLabel = method ? ((t.donate.methods as Record<string, string>)[method] ?? method) : ''
 
   async function copyRib() {
     try {
@@ -35,13 +44,14 @@ export default function PaymentContacts() {
   return (
     <div className="mb-5">
       <label className="block text-sm font-medium text-[var(--tx-2)] mb-3">
-        {p.title}
+        {method ? `${p.title} — ${methodLabel}` : p.title}
       </label>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className={`grid grid-cols-1 gap-3 ${method ? '' : 'sm:grid-cols-2'}`}>
 
         {/* ── Virement bancaire ──────────────────────────────────────── */}
-        <div className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl p-4">
+        {showBank && (
+        <div className={`bg-[var(--bg-base)] border rounded-xl p-4 ${method ? 'border-accent ring-1 ring-accent/30' : 'border-[var(--bd)]'}`}>
           <div className="flex items-center gap-2 mb-3">
             <div className="w-8 h-8 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center flex-shrink-0">
               <Building2 className="w-4 h-4 text-accent" />
@@ -74,9 +84,11 @@ export default function PaymentContacts() {
             </div>
           </div>
         </div>
+        )}
 
         {/* ── Western Union / Cash Plus / espèces ────────────────────── */}
-        <div className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl p-4">
+        {showCash && (
+        <div className={`bg-[var(--bg-base)] border rounded-xl p-4 ${method ? 'border-accent ring-1 ring-accent/30' : 'border-[var(--bd)]'}`}>
           <div className="flex items-center gap-2 mb-3">
             <div className="w-8 h-8 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center flex-shrink-0">
               <User className="w-4 h-4 text-accent" />
@@ -109,6 +121,7 @@ export default function PaymentContacts() {
             </div>
           </div>
         </div>
+        )}
 
       </div>
     </div>

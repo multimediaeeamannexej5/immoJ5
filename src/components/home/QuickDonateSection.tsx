@@ -276,9 +276,6 @@ export default function QuickDonateSection() {
                     </div>
                   )}
 
-                  {/* Infos de paiement (RIB + contact) */}
-                  <PaymentContacts />
-
                   {/* Mode de paiement */}
                   <div>
                     <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">
@@ -299,6 +296,9 @@ export default function QuickDonateSection() {
                       ))}
                     </div>
                   </div>
+
+                  {/* Coordonnées du mode choisi (RIB ou bénéficiaire) */}
+                  <PaymentContacts method={payMethod || undefined} />
 
                   {/* Reçu de paiement — obligatoire */}
                   <div>

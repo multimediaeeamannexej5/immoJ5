@@ -254,7 +254,7 @@ export default function MonthlyPayment({
 
             {/* Reçu (obligatoire) */}
             {/* Responsables — à qui envoyer le paiement */}
-            <PaymentContacts />
+            <PaymentContacts method={method || undefined} />
 
             <div className="mb-5">
               <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">

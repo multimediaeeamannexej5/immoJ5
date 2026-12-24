@@ -234,7 +234,7 @@ export default function FirstTimeDonor({ packs }: { packs: DonationPack[] }) {
             </div>
 
             {/* Responsables */}
-            <PaymentContacts />
+            <PaymentContacts method={method || undefined} />
 
             {/* Preuve de paiement */}
             <div className="mb-5">
