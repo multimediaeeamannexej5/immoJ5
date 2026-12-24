@@ -18,7 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!admin) redirect('/')
 
   return (
-    <div className="min-h-screen bg-[#0A0B10]">
+    <div className="admin-scope min-h-screen bg-[var(--bg-base)]">
       <AdminSidebar
         role={admin.role}
         fullName={admin.full_name}

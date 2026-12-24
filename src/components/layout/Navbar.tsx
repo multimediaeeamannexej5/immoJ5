@@ -6,7 +6,6 @@ import { useState, useEffect } from 'react'
 import { Menu, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { useTheme } from '@/components/ThemeProvider'
 import { useTranslation } from '@/components/I18nProvider'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import type { User } from '@supabase/supabase-js'
@@ -16,7 +15,6 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [user,     setUser]     = useState<User | null>(null)
   const supabase = createClient()
-  const { theme } = useTheme()
   const { t } = useTranslation()
 
   useEffect(() => {
@@ -42,12 +40,10 @@ export default function Navbar() {
   return (
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b ${
-        scrolled ? 'border-[var(--bd)] shadow-lg shadow-black/10' : 'border-[var(--bd)]/40'
+        scrolled ? 'border-[var(--bd)] shadow-lg shadow-black/10' : 'border-[var(--bd)]'
       }`}
       style={{
-        backgroundColor: theme === 'light'
-          ? `rgba(255,255,255,${scrolled ? 0.99 : 0.97})`
-          : `rgba(var(--bg-base-rgb),${scrolled ? 0.97 : 0.92})`,
+        backgroundColor: `rgb(var(--nav-rgb) / ${scrolled ? 0.98 : 0.95})`,
         backdropFilter: 'blur(14px)',
         WebkitBackdropFilter: 'blur(14px)',
       }}
@@ -118,7 +114,9 @@ export default function Navbar() {
             <LanguageSwitcher />
             <ThemeToggle />
             <button
-              className="text-[var(--tx-1)] p-1"
+              aria-label="Menu"
+              aria-expanded={isOpen}
+              className="text-[var(--tx-1)] p-2 -mr-2"
               onClick={() => setIsOpen(!isOpen)}
             >
               {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -132,7 +130,7 @@ export default function Navbar() {
         <div
           className="lg:hidden border-t border-[var(--bd)]"
           style={{
-            backgroundColor: theme === 'light' ? 'rgba(255,255,255,0.99)' : 'rgba(var(--bg-base-rgb),0.97)',
+            backgroundColor: 'rgb(var(--nav-rgb) / 0.99)',
             backdropFilter: 'blur(14px)',
           }}
         >

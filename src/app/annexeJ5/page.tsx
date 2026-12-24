@@ -1,5 +1,6 @@
 'use client'
 
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -55,19 +56,21 @@ export default function SuperAdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0B10] flex items-center justify-center px-4">
+    <div className="min-h-screen bg-[var(--bg-base)] flex items-center justify-center px-4">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_50%_0%,rgba(26,122,138,0.06),transparent)]" />
+
+      <ThemeToggle className="absolute top-4 right-4 z-10" />
 
       <div className="relative w-full max-w-sm">
         <form onSubmit={handleSubmit}
-          className="bg-[#14151E] border border-[#252637] rounded-2xl p-8">
+          className="bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl p-8">
 
           {/* Logo discret */}
           <div className="w-10 h-10 rounded-full bg-accent/10 border border-accent/20 flex items-center justify-center mx-auto mb-6">
             <span className="text-accent text-lg">✦</span>
           </div>
 
-          <h1 className="text-xl font-bold text-white text-center mb-6">Connexion</h1>
+          <h1 className="text-xl font-bold text-[var(--tx-1)] text-center mb-6">Connexion</h1>
 
           {error && (
             <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm text-center">
@@ -82,7 +85,7 @@ export default function SuperAdminLoginPage() {
               value={email}
               onChange={e => setEmail(e.target.value)}
               placeholder="Email"
-              className="w-full px-4 py-3 bg-[#0A0B10] border border-[#252637] rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-accent transition-colors text-sm"
+              className="w-full px-4 py-3 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent transition-colors text-sm"
             />
             <div className="relative">
               <input
@@ -91,10 +94,10 @@ export default function SuperAdminLoginPage() {
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 placeholder="Mot de passe"
-                className="w-full px-4 py-3 bg-[#0A0B10] border border-[#252637] rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-accent transition-colors text-sm pr-12"
+                className="w-full px-4 py-3 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent transition-colors text-sm pr-12"
               />
               <button type="button" onClick={() => setShowPwd(!showPwd)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300">
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--tx-4)] hover:text-[var(--tx-2)]">
                 {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>

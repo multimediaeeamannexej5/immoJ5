@@ -2,25 +2,44 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── Theme tokens ─────────────────────────────────────────────────────────── */
-:root {
-  /* dark mode (default) */
+/* ── Theme tokens ───────────────────────────────────────────────────────────
+ * Sombre par défaut ; [data-theme="light"] pour le clair. Le thème suit le
+ * réglage de l'appareil tant que le visiteur n'a pas utilisé le bouton
+ * (voir THEME_SCRIPT dans src/lib/theme.ts).
+ * .force-dark : zone toujours sombre (photo d'accueil), quel que soit le thème.
+ * ─────────────────────────────────────────────────────────────────────────── */
+:root, .force-dark {
+  color-scheme: dark;
+  --bg-base-rgb:  10 11 16;
+  --bg-card-rgb:  20 21 30;
+  --bg-hover-rgb: 30 31 46;
+  --nav-rgb:      10 11 16;
   --bg-base:   #0A0B10;
   --bg-card:   #14151E;
   --bg-hover:  #1E1F2E;
-  --bd:        #252637;
+  --bd:        #303348;
+  --bd-strong: #565b78;
   --tx-1:      #ffffff;
-  --tx-2:      #d1d5db;
-  --tx-3:      #9ca3af;
-  --tx-4:      #6b7280;
-  --tx-5:      #4b5563;
-  --tx-6:      #374151;
+  --tx-2:      #dfe3ea;
+  --tx-3:      #c0c6d1;
+  --tx-4:      #a8b0bd;
+  --tx-5:      #969fae;
+  --tx-6:      #8b94a4;
 
-  /* RGB channels for opacity usage: rgba(var(--bg-base-rgb), 0.95) */
-  --bg-base-rgb:  10 11 16;
-  --bg-card-rgb:  20 21 30;
+  /* Rouge du logo pour les fonds et les boutons, plus clair pour les textes */
+  --accent-text-rgb: 244 99 111;
 
-  /* ── Accent EEAM rouge — identique sombre & clair ── */
+  /* Couleurs de statut, en texte */
+  --c-emerald: 52 211 153;
+  --c-yellow:  250 204 21;
+  --c-red:     248 113 113;
+  --c-orange:  251 146 60;
+  --c-blue:    96 165 250;
+  --c-sky:     56 189 248;
+  --c-purple:  192 132 252;
+}
+
+:root {
   --accent:           #BE1E2D;
   --accent-hover:     #A31829;
   --accent-light:     #D42B3A;
@@ -31,25 +50,46 @@
   /* ── Bleu clair du logo (cercle de la croix) ── */
   --logo-blue:        #5BC4D5;
   --logo-blue-rgb:    91 196 213;
+
+  --fs-sm: 1rem;
 }
 
 [data-theme="light"] {
+  color-scheme: light;
+  --bg-base-rgb:  240 243 248;
+  --bg-card-rgb:  255 255 255;
+  --bg-hover-rgb: 243 246 251;
+  --nav-rgb:      255 255 255;
   --bg-base:   #f0f3f8;
   --bg-card:   #ffffff;
   --bg-hover:  #f3f6fb;
-  --bd:        #dde3ee;
+  --bd:        #cdd5e2;
+  --bd-strong: #8390a6;
   --tx-1:      #0f172a;
   --tx-2:      #1e293b;
   --tx-3:      #334155;
-  --tx-4:      #475569;
-  --tx-5:      #64748b;
-  --tx-6:      #94a3b8;
+  --tx-4:      #465367;
+  --tx-5:      #546175;
+  --tx-6:      #5c697d;
 
-  --bg-base-rgb: 240 243 248;
-  --bg-card-rgb: 255 255 255;
+  --accent-text-rgb: 168 24 38;
 
-  /* accent : même valeur que mode sombre (défini dans :root) */
+  --c-emerald: 6 95 70;
+  --c-yellow:  113 63 18;
+  --c-red:     153 27 27;
+  --c-orange:  154 52 18;
+  --c-blue:    29 78 216;
+  --c-sky:     7 89 133;
+  --c-purple:  107 33 168;
 }
+
+/* Admin : tableaux un peu plus compacts */
+.admin-scope { --fs-sm: 0.9375rem; }
+
+/* Libellé du bouton de thème, choisi en CSS pour éviter un clignotement */
+.when-light { display: none; }
+[data-theme="light"] .when-light { display: inline-flex; }
+[data-theme="light"] .when-dark  { display: none; }
 
 /* ── Reset ────────────────────────────────────────────────────────────────── */
 * { box-sizing: border-box; padding: 0; margin: 0; }
@@ -64,7 +104,6 @@ html, body {
 
 /* ── Custom utilities ─────────────────────────────────────────────────────── */
 @layer utilities {
-  .text-accent      { color: var(--accent); }
   .bg-accent        { background-color: var(--accent); }
   .border-accent    { border-color: var(--accent); }
   .text-logo-blue   { color: var(--logo-blue); }
@@ -74,7 +113,7 @@ html, body {
     background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 50%, var(--accent-light) 100%);
   }
   .glass {
-    background: rgba(var(--bg-card-rgb), 0.7);
+    background: rgb(var(--bg-card-rgb) / 0.7);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }

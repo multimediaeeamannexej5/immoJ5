@@ -51,20 +51,20 @@ export default function AnonymousDonationsSection({
     <div className="max-w-4xl mx-auto mt-10">
 
       {/* En-tête */}
-      <div className="mb-2 flex items-center gap-2">
-        <UserX className="w-5 h-5 text-accent" />
-        <h2 className="text-lg font-bold text-white">Dons sans compte et paiements enregistrés</h2>
-        <span className="text-gray-500 text-sm">
+      <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-3">
+        <UserX className="w-5 h-5 text-accent flex-shrink-0" />
+        <h2 className="min-w-0 max-w-[80%] text-lg font-bold text-[var(--tx-1)]">Dons sans compte et paiements enregistrés</h2>
+        <span className="text-[var(--tx-4)] text-sm">
           ({donations.length})
         </span>
         {canRecord && (
           <button onClick={() => setRecordOpen(true)}
-            className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent/10 border border-accent/30 text-accent text-xs font-medium hover:bg-accent/20 transition-colors">
+            className="sm:ml-auto flex items-center gap-1.5 px-3 py-2 rounded-lg bg-accent/10 border border-accent/30 text-accent text-xs font-medium hover:bg-accent/20 transition-colors">
             <Plus className="w-3.5 h-3.5" /> Enregistrer un paiement
           </button>
         )}
       </div>
-      <p className="text-gray-500 text-xs mb-4">
+      <p className="text-[var(--tx-4)] text-xs mb-4">
         {canValidate
           ? 'Dons sans compte et paiements saisis par l\'équipe — vérifiez le reçu puis validez ou rejetez.'
           : canRecord
@@ -72,19 +72,19 @@ export default function AnonymousDonationsSection({
             : 'Dons effectués sans création de compte — affichés pour information (lecture seule).'}
       </p>
 
-      <div className="bg-[#14151E] border border-[#252637] rounded-2xl overflow-hidden">
+      <div className="bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl overflow-hidden">
         {!donations.length ? (
           <div className="py-12 text-center">
-            <UserX className="w-9 h-9 text-gray-700 mx-auto mb-2" />
-            <p className="text-gray-500 text-sm">Aucun don sans compte pour le moment.</p>
+            <UserX className="w-9 h-9 text-[var(--tx-5)] mx-auto mb-2" />
+            <p className="text-[var(--tx-4)] text-sm">Aucun don sans compte pour le moment.</p>
           </div>
         ) : (
-          <div className="divide-y divide-[#252637]">
+          <div className="divide-y divide-[var(--bd)]">
             {donations.map(d => (
               <button
                 key={d.id}
                 onClick={() => setSelected(d)}
-                className="w-full flex items-center justify-between px-5 py-4 hover:bg-[#1E1F2E] transition-colors text-left group"
+                className="w-full flex items-center justify-between px-5 py-4 hover:bg-[var(--bg-hover)] transition-colors text-left group"
               >
                 {/* Gauche */}
                 <div className="flex items-center gap-3 min-w-0">
@@ -92,8 +92,8 @@ export default function AnonymousDonationsSection({
                     <UserX className="w-4 h-4 text-accent" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-white text-sm font-medium truncate">{displayName(d)}</div>
-                    <div className="text-gray-500 text-xs mt-0.5">
+                    <div className="text-[var(--tx-1)] text-sm font-medium truncate">{displayName(d)}</div>
+                    <div className="text-[var(--tx-4)] text-xs mt-0.5">
                       {PAYMENT_METHOD_LABELS[d.payment_method] ?? d.payment_method}
                       {d.recorded_by && <span className="ml-1.5 text-accent">· Saisi par l&apos;équipe</span>}
                     </div>
@@ -107,11 +107,11 @@ export default function AnonymousDonationsSection({
                   </span>
                   <div className="text-right">
                     <div className="text-accent font-bold text-sm">{formatMAD(d.amount)}</div>
-                    <div className="text-gray-600 text-xs">
+                    <div className="text-[var(--tx-5)] text-xs">
                       {new Date(d.created_at).toLocaleDateString('fr-FR')}
                     </div>
                   </div>
-                  <span className="text-gray-600 group-hover:text-accent transition-colors">›</span>
+                  <span className="text-[var(--tx-5)] group-hover:text-accent transition-colors">›</span>
                 </div>
               </button>
             ))}
@@ -182,19 +182,19 @@ function AnonymousDonationModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={handleClose} />
 
-      <div className="relative bg-[#14151E] border border-[#252637] rounded-2xl w-full max-w-md shadow-2xl max-h-[90dvh] flex flex-col">
+      <div className="relative bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl w-full max-w-md shadow-2xl max-h-[90dvh] flex flex-col">
 
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#252637]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--bd)]">
           <div>
-            <h2 className="text-white font-bold">Don sans compte</h2>
-            <p className="text-gray-500 text-xs mt-0.5">
+            <h2 className="text-[var(--tx-1)] font-bold">Don sans compte</h2>
+            <p className="text-[var(--tx-4)] text-xs mt-0.5">
               {new Date(donation.created_at).toLocaleDateString('fr-FR', {
                 day: 'numeric', month: 'long', year: 'numeric',
               })}
             </p>
           </div>
-          <button onClick={handleClose} className="text-gray-400 hover:text-white p-1 transition-colors">
+          <button onClick={handleClose} className="text-[var(--tx-3)] hover:text-[var(--tx-1)] p-1 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -208,28 +208,28 @@ function AnonymousDonationModal({
 
           {/* Montant + méthode */}
           <div className="grid grid-cols-2 gap-2">
-            <div className="bg-[#0A0B10] border border-[#252637] rounded-xl p-3">
-              <div className="text-gray-500 text-xs mb-1">Montant</div>
+            <div className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl p-3">
+              <div className="text-[var(--tx-4)] text-xs mb-1">Montant</div>
               <div className="text-accent text-sm font-bold">{formatMAD(donation.amount)}</div>
             </div>
-            <div className="bg-[#0A0B10] border border-[#252637] rounded-xl p-3">
-              <div className="text-gray-500 text-xs mb-1">Méthode</div>
-              <div className="text-white text-sm">
+            <div className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl p-3">
+              <div className="text-[var(--tx-4)] text-xs mb-1">Méthode</div>
+              <div className="text-[var(--tx-1)] text-sm">
                 {PAYMENT_METHOD_LABELS[donation.payment_method] ?? donation.payment_method}
               </div>
             </div>
           </div>
 
           {/* Informations optionnelles du donateur */}
-          <div className="bg-[#0A0B10] border border-[#252637] rounded-xl p-3">
-            <div className="text-gray-500 text-[10px] font-semibold uppercase tracking-wider mb-2">
+          <div className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl p-3">
+            <div className="text-[var(--tx-4)] text-xs font-semibold uppercase tracking-wider mb-2">
               Informations du donateur (optionnelles)
             </div>
             {hasInfo ? (
               <div className="space-y-2 text-sm">
-                {fullName && <div className="text-white font-medium">{fullName}</div>}
+                {fullName && <div className="text-[var(--tx-1)] font-medium">{fullName}</div>}
                 {donation.donor_contact && (
-                  <div className="flex items-center gap-2 text-gray-300">
+                  <div className="flex items-center gap-2 text-[var(--tx-2)]">
                     {donation.donor_contact.includes('@')
                       ? <Mail className="w-3.5 h-3.5 text-accent flex-shrink-0" />
                       : <Phone className="w-3.5 h-3.5 text-accent flex-shrink-0" />}
@@ -238,7 +238,7 @@ function AnonymousDonationModal({
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-2 text-gray-600 text-sm italic">
+              <div className="flex items-center gap-2 text-[var(--tx-5)] text-sm italic">
                 <Info className="w-3.5 h-3.5 flex-shrink-0" />
                 Le donateur n&apos;a pas renseigné ses informations.
               </div>
@@ -248,12 +248,12 @@ function AnonymousDonationModal({
           {/* Reçu de paiement (image jointe) */}
           {donation.proof_url && (
             <div>
-              <p className="text-gray-500 text-[10px] font-semibold uppercase tracking-wider mb-1.5">
+              <p className="text-[var(--tx-4)] text-xs font-semibold uppercase tracking-wider mb-1.5">
                 Reçu de paiement
               </p>
 
               {showInline ? (
-                <div className="rounded-xl overflow-hidden border border-[#252637] bg-[#0A0B10] mb-2">
+                <div className="rounded-xl overflow-hidden border border-[var(--bd)] bg-[var(--bg-base)] mb-2">
                   <img
                     src={proxyUrl}
                     alt="Reçu de paiement"
@@ -262,9 +262,9 @@ function AnonymousDonationModal({
                   />
                 </div>
               ) : (
-                <div className="flex items-center gap-2 p-3 rounded-xl bg-[#0A0B10] border border-[#252637] mb-2">
-                  <ImageOff className="w-4 h-4 text-gray-500 flex-shrink-0" />
-                  <span className="text-gray-400 text-sm">
+                <div className="flex items-center gap-2 p-3 rounded-xl bg-[var(--bg-base)] border border-[var(--bd)] mb-2">
+                  <ImageOff className="w-4 h-4 text-[var(--tx-4)] flex-shrink-0" />
+                  <span className="text-[var(--tx-3)] text-sm">
                     {imgFailed ? 'Format non prévisualisable (PDF)' : 'Fichier non prévisualisable'}
                   </span>
                 </div>
@@ -280,9 +280,9 @@ function AnonymousDonationModal({
 
           {/* Note éventuelle */}
           {donation.notes && (
-            <div className="flex items-start gap-2 p-3 bg-[#0A0B10] border border-[#252637] rounded-xl">
-              <FileText className="w-4 h-4 text-gray-500 flex-shrink-0 mt-0.5" />
-              <span className="text-gray-400 text-sm">{donation.notes}</span>
+            <div className="flex items-start gap-2 p-3 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl">
+              <FileText className="w-4 h-4 text-[var(--tx-4)] flex-shrink-0 mt-0.5" />
+              <span className="text-[var(--tx-3)] text-sm">{donation.notes}</span>
             </div>
           )}
 
@@ -294,7 +294,7 @@ function AnonymousDonationModal({
                 onChange={e => setNote(e.target.value)}
                 placeholder="Note interne (optionnel)..."
                 rows={2}
-                className="w-full text-sm px-3 py-2 bg-[#0A0B10] border border-[#252637] rounded-xl text-gray-300 placeholder-gray-600 focus:outline-none focus:border-accent resize-none"
+                className="w-full text-sm px-3 py-2 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-2)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent resize-none"
               />
               <div className="grid grid-cols-2 gap-2">
                 <button onClick={() => act('validate')} disabled={!!loading}
@@ -327,7 +327,7 @@ function AnonymousDonationModal({
           )}
 
           <button onClick={handleClose}
-            className="w-full py-2 text-gray-500 hover:text-gray-300 text-sm transition-colors">
+            className="w-full py-2 text-[var(--tx-4)] hover:text-[var(--tx-2)] text-sm transition-colors">
             Fermer
           </button>
         </div>
@@ -357,19 +357,19 @@ function RecordPaymentModal({ onClose }: { onClose: () => void }) {
     router.refresh()
   }
 
-  const field = 'w-full text-sm px-3 py-2 bg-[#0A0B10] border border-[#252637] rounded-xl text-gray-200 placeholder-gray-600 focus:outline-none focus:border-accent'
-  const label = 'block text-gray-500 text-xs mb-1'
+  const field = 'w-full text-sm px-3 py-2 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-2)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent'
+  const label = 'block text-[var(--tx-4)] text-xs mb-1'
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-[#14151E] border border-[#252637] rounded-2xl w-full max-w-md shadow-2xl max-h-[90dvh] flex flex-col">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#252637]">
+      <div className="relative bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl w-full max-w-md shadow-2xl max-h-[90dvh] flex flex-col">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--bd)]">
           <div>
-            <h2 className="text-white font-bold">Enregistrer un paiement</h2>
-            <p className="text-gray-500 text-xs mt-0.5">Il restera en attente jusqu&apos;à validation par le Trésorier.</p>
+            <h2 className="text-[var(--tx-1)] font-bold">Enregistrer un paiement</h2>
+            <p className="text-[var(--tx-4)] text-xs mt-0.5">Il restera en attente jusqu&apos;à validation par le Trésorier.</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-white p-1 transition-colors">
+          <button onClick={onClose} className="text-[var(--tx-3)] hover:text-[var(--tx-1)] p-1 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -378,7 +378,7 @@ function RecordPaymentModal({ onClose }: { onClose: () => void }) {
           <div className="p-5 space-y-4">
             <p className="text-emerald-400 text-sm">Paiement enregistré. Il apparaît « En attente » dans la liste.</p>
             <button onClick={onClose}
-              className="w-full py-2 text-gray-500 hover:text-gray-300 text-sm transition-colors">Fermer</button>
+              className="w-full py-2 text-[var(--tx-4)] hover:text-[var(--tx-2)] text-sm transition-colors">Fermer</button>
           </div>
         ) : (
           <form onSubmit={onSubmit} className="p-5 space-y-3 overflow-y-auto flex-1">
@@ -414,7 +414,7 @@ function RecordPaymentModal({ onClose }: { onClose: () => void }) {
             <div>
               <label className={label}>Reçu de paiement * (image ou PDF, 5 Mo max)</label>
               <input name="proof" type="file" required accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"
-                className="w-full text-xs text-gray-400 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-accent/15 file:text-accent" />
+                className="w-full text-xs text-[var(--tx-3)] file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-accent/15 file:text-accent" />
             </div>
             <div>
               <label className={label}>Note</label>

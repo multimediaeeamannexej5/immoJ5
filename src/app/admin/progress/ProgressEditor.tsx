@@ -56,7 +56,7 @@ export default function ProgressEditor() {
           className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border text-sm font-medium transition-all ${
             type === 'add'
               ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
-              : 'bg-[#0A0B10] border-[#252637] text-gray-400 hover:border-emerald-500/20'
+              : 'bg-[var(--bg-base)] border-[var(--bd)] text-[var(--tx-3)] hover:border-emerald-500/20'
           }`}>
           <Plus className="w-4 h-4" /> Ajouter un montant
         </button>
@@ -65,7 +65,7 @@ export default function ProgressEditor() {
           className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border text-sm font-medium transition-all ${
             type === 'sub'
               ? 'bg-red-500/15 border-red-500/30 text-red-400'
-              : 'bg-[#0A0B10] border-[#252637] text-gray-400 hover:border-red-500/20'
+              : 'bg-[var(--bg-base)] border-[var(--bd)] text-[var(--tx-3)] hover:border-red-500/20'
           }`}>
           <Minus className="w-4 h-4" /> Corriger à la baisse
         </button>
@@ -73,7 +73,7 @@ export default function ProgressEditor() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
+          <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">
             Montant (MAD) <span className="text-red-400">*</span>
           </label>
           <input
@@ -83,19 +83,19 @@ export default function ProgressEditor() {
             value={amount}
             onChange={e => setAmount(e.target.value)}
             placeholder="Ex: 1500"
-            className="w-full px-4 py-3 bg-[#0A0B10] border border-[#252637] rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-accent transition-colors text-sm"
+            className="w-full px-4 py-3 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent transition-colors text-sm"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
-            Note <span className="text-gray-500 font-normal">(recommandée)</span>
+          <label className="block text-sm font-medium text-[var(--tx-2)] mb-2">
+            Note <span className="text-[var(--tx-4)] font-normal">(recommandée)</span>
           </label>
           <input
             type="text"
             value={note}
             onChange={e => setNote(e.target.value)}
             placeholder="Ex: Paiement cash de M. Dupont"
-            className="w-full px-4 py-3 bg-[#0A0B10] border border-[#252637] rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-accent transition-colors text-sm"
+            className="w-full px-4 py-3 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent transition-colors text-sm"
           />
         </div>
       </div>
@@ -105,8 +105,8 @@ export default function ProgressEditor() {
         disabled={loading || !amount}
         className={`w-full py-3 rounded-xl font-bold text-sm disabled:opacity-50 transition-colors flex items-center justify-center gap-2 ${
           type === 'add'
-            ? 'bg-emerald-500 text-white hover:bg-emerald-600'
-            : 'bg-red-500/80 text-white hover:bg-red-500'
+            ? 'bg-emerald-700 text-white hover:bg-emerald-800'
+            : 'bg-red-600 text-white hover:bg-red-700'
         }`}
       >
         {loading && <Loader2 className="w-4 h-4 animate-spin" />}

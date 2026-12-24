@@ -46,7 +46,7 @@ function CopyButton({ text, label = 'Copier' }: { text: string; label?: string }
       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
         copied
           ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400'
-          : 'bg-[#0A0B10] border-[#252637] text-gray-300 hover:border-accent/40 hover:text-white'
+          : 'bg-[var(--bg-base)] border-[var(--bd)] text-[var(--tx-2)] hover:border-accent/40 hover:text-[var(--tx-1)]'
       }`}>
       {copied ? <><Check className="w-3.5 h-3.5" /> Copié !</> : <><Copy className="w-3.5 h-3.5" /> {label}</>}
     </button>
@@ -150,7 +150,7 @@ export default function AdminManager({ admins: initialAdmins, currentUserId }: P
     <div>
       {/* ── Header ────────────────────────────────────────────── */}
       <div className="flex justify-between items-center mb-6">
-        <span className="text-gray-400 text-sm">{admins.length} compte(s)</span>
+        <span className="text-[var(--tx-3)] text-sm">{admins.length} compte(s)</span>
         <button
           onClick={() => { setShowCreate(!showCreate); setError('') }}
           className="flex items-center gap-2 px-4 py-2 rounded-xl bg-accent text-white font-bold text-sm hover:bg-accent-hover transition-colors">
@@ -161,10 +161,10 @@ export default function AdminManager({ admins: initialAdmins, currentUserId }: P
 
       {/* ── Formulaire création ───────────────────────────────── */}
       {showCreate && (
-        <div className="bg-[#14151E] border border-[#252637] rounded-2xl p-6 mb-6">
+        <div className="bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl p-6 mb-6">
           <div className="flex justify-between items-center mb-4">
-            <h3 className="text-white font-semibold">Nouveau compte admin</h3>
-            <button onClick={() => setShowCreate(false)} className="text-gray-500 hover:text-white">
+            <h3 className="text-[var(--tx-1)] font-semibold">Nouveau compte admin</h3>
+            <button onClick={() => setShowCreate(false)} className="text-[var(--tx-4)] hover:text-[var(--tx-1)]">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -180,18 +180,18 @@ export default function AdminManager({ admins: initialAdmins, currentUserId }: P
               required value={form.fullName}
               onChange={e => setForm(p => ({ ...p, fullName: e.target.value }))}
               placeholder="Nom complet *"
-              className="px-3 py-2.5 bg-[#0A0B10] border border-[#252637] rounded-xl text-white text-sm focus:outline-none focus:border-accent"
+              className="px-3 py-2.5 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] text-sm focus:outline-none focus:border-accent"
             />
             <input
               type="email" required value={form.email}
               onChange={e => setForm(p => ({ ...p, email: e.target.value }))}
               placeholder="Email *"
-              className="px-3 py-2.5 bg-[#0A0B10] border border-[#252637] rounded-xl text-white text-sm focus:outline-none focus:border-accent"
+              className="px-3 py-2.5 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] text-sm focus:outline-none focus:border-accent"
             />
 
             <select
               value={form.role} onChange={e => setForm(p => ({ ...p, role: e.target.value as Role }))}
-              className="px-3 py-2.5 bg-[#0A0B10] border border-[#252637] rounded-xl text-white text-sm focus:outline-none focus:border-accent">
+              className="px-3 py-2.5 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] text-sm focus:outline-none focus:border-accent">
               <option value="treasurer">Trésorier</option>
               <option value="finance_manager">Finance Manager</option>
               <option value="communication_manager">Communication Manager</option>
@@ -205,7 +205,7 @@ export default function AdminManager({ admins: initialAdmins, currentUserId }: P
 
             <div className="sm:col-span-2 flex gap-3">
               <button type="button" onClick={() => setShowCreate(false)}
-                className="flex-1 py-2.5 rounded-xl border border-[#252637] text-gray-400 text-sm hover:border-accent transition-colors">
+                className="flex-1 py-2.5 rounded-xl border border-[var(--bd)] text-[var(--tx-3)] text-sm hover:border-accent transition-colors">
                 Annuler
               </button>
               <button type="submit" disabled={loading === 'create'}
@@ -219,7 +219,7 @@ export default function AdminManager({ admins: initialAdmins, currentUserId }: P
       )}
 
       {/* ── Liste des admins ──────────────────────────────────── */}
-      <div className="bg-[#14151E] border border-[#252637] rounded-2xl divide-y divide-[#252637]">
+      <div className="bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl divide-y divide-[var(--bd)]">
         {admins.map(admin => (
           <div key={admin.id} className="p-5 flex flex-wrap items-center gap-4">
             <div className="w-10 h-10 rounded-full bg-accent/20 border border-accent/30 flex items-center justify-center flex-shrink-0">
@@ -228,15 +228,15 @@ export default function AdminManager({ admins: initialAdmins, currentUserId }: P
 
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-white font-medium text-sm">{admin.full_name ?? '—'}</span>
+                <span className="text-[var(--tx-1)] font-medium text-sm">{admin.full_name ?? '—'}</span>
                 {admin.id === currentUserId && (
-                  <span className="text-xs text-gray-500 italic">(vous)</span>
+                  <span className="text-xs text-[var(--tx-4)] italic">(vous)</span>
                 )}
                 <span className={`px-2 py-0.5 rounded-full text-xs border ${ROLE_COLORS[admin.role]}`}>
                   {ROLE_LABELS[admin.role]}
                 </span>
               </div>
-              <div className="text-gray-500 text-xs mt-0.5">
+              <div className="text-[var(--tx-4)] text-xs mt-0.5">
                 Créé le {new Date(admin.created_at).toLocaleDateString('fr-FR')}
               </div>
             </div>
@@ -247,21 +247,21 @@ export default function AdminManager({ admins: initialAdmins, currentUserId }: P
                   value={admin.role}
                   onChange={e => handleRoleChange(admin.id, e.target.value as Role)}
                   disabled={loading === `role-${admin.id}`}
-                  className="px-2 py-1.5 bg-[#0A0B10] border border-[#252637] rounded-lg text-gray-300 text-xs focus:outline-none focus:border-accent disabled:opacity-50">
+                  className="px-2 py-1.5 bg-[var(--bg-base)] border border-[var(--bd)] rounded-lg text-[var(--tx-2)] text-xs focus:outline-none focus:border-accent disabled:opacity-50">
                   <option value="treasurer">Trésorier</option>
                   <option value="finance_manager">Finance</option>
                   <option value="communication_manager">Communication</option>
                 </select>
 
                 <button onClick={() => openReset(admin)}
-                  className="p-1.5 rounded-lg bg-[#0A0B10] border border-[#252637] text-yellow-400 hover:border-yellow-500/30 transition-colors"
+                  className="p-1.5 rounded-lg bg-[var(--bg-base)] border border-[var(--bd)] text-yellow-400 hover:border-yellow-500/30 transition-colors"
                   title="Réinitialiser mot de passe">
                   <Key className="w-3.5 h-3.5" />
                 </button>
 
                 <button onClick={() => handleDelete(admin.id)}
                   disabled={loading === `del-${admin.id}`}
-                  className="p-1.5 rounded-lg bg-[#0A0B10] border border-[#252637] text-red-400 hover:border-red-500/30 transition-colors disabled:opacity-50"
+                  className="p-1.5 rounded-lg bg-[var(--bg-base)] border border-[var(--bd)] text-red-400 hover:border-red-500/30 transition-colors disabled:opacity-50"
                   title="Supprimer">
                   {loading === `del-${admin.id}`
                     ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -280,37 +280,37 @@ export default function AdminManager({ admins: initialAdmins, currentUserId }: P
       {createdInfo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70" />
-          <div className="relative w-full max-w-md bg-[#14151E] border border-[#252637] rounded-2xl p-7">
+          <div className="relative w-full max-w-md bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl p-7">
             {/* En-tête */}
             <div className="flex items-center gap-3 mb-5">
               <div className="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center">
                 <ShieldCheck className="w-5 h-5 text-emerald-400" />
               </div>
               <div>
-                <h3 className="text-white font-semibold">Compte créé !</h3>
-                <p className="text-gray-400 text-xs">{createdInfo.name}</p>
+                <h3 className="text-[var(--tx-1)] font-semibold">Compte créé !</h3>
+                <p className="text-[var(--tx-3)] text-xs">{createdInfo.name}</p>
               </div>
             </div>
 
             {/* Identifiants */}
             <div className="space-y-3 mb-5">
-              <div className="bg-[#0A0B10] border border-[#252637] rounded-xl p-4">
-                <p className="text-gray-500 text-xs uppercase tracking-widest mb-1">Email</p>
+              <div className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl p-4">
+                <p className="text-[var(--tx-4)] text-xs uppercase tracking-widest mb-1">Email</p>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-white text-sm font-mono">{createdInfo.email}</span>
+                  <span className="text-[var(--tx-1)] text-sm font-mono">{createdInfo.email}</span>
                   <CopyButton text={createdInfo.email} />
                 </div>
               </div>
 
-              <div className="bg-[#0A0B10] border border-accent/30 rounded-xl p-4">
+              <div className="bg-[var(--bg-base)] border border-accent/30 rounded-xl p-4">
                 <p className="text-accent text-xs uppercase tracking-widest mb-1">Mot de passe généré</p>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-white text-sm font-mono tracking-wider">
+                  <span className="text-[var(--tx-1)] text-sm font-mono tracking-wider">
                     {showPwd ? createdInfo.pwd : '• '.repeat(7).trim()}
                   </span>
                   <div className="flex items-center gap-2">
                     <button onClick={() => setShowPwd(!showPwd)} type="button"
-                      className="p-1.5 rounded-lg bg-[#252637] text-gray-400 hover:text-white transition-colors">
+                      className="p-1.5 rounded-lg bg-[var(--bd)] text-[var(--tx-3)] hover:text-[var(--tx-1)] transition-colors">
                       {showPwd ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                     </button>
                     <CopyButton text={createdInfo.pwd} label="Copier le mot de passe" />
@@ -360,30 +360,30 @@ export default function AdminManager({ admins: initialAdmins, currentUserId }: P
       {resetTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-black/70" onClick={() => setResetTarget(null)} />
-          <div className="relative w-full max-w-sm bg-[#14151E] border border-[#252637] rounded-2xl p-6">
-            <h3 className="text-white font-semibold mb-1 flex items-center gap-2">
+          <div className="relative w-full max-w-sm bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl p-6">
+            <h3 className="text-[var(--tx-1)] font-semibold mb-1 flex items-center gap-2">
               <Key className="w-4 h-4 text-accent" />
               Réinitialiser le mot de passe
             </h3>
-            <p className="text-gray-500 text-xs mb-5">{resetTarget.full_name}</p>
+            <p className="text-[var(--tx-4)] text-xs mb-5">{resetTarget.full_name}</p>
 
             {/* Mot de passe généré */}
-            <div className="bg-[#0A0B10] border border-accent/30 rounded-xl p-4 mb-3">
+            <div className="bg-[var(--bg-base)] border border-accent/30 rounded-xl p-4 mb-3">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <p className="text-accent text-xs uppercase tracking-widest">Mot de passe généré</p>
                 <button onClick={() => { setGeneratedReset(generatePassword()); setManualReset('') }}
                   type="button"
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#252637] text-gray-400 hover:text-white text-xs transition-colors">
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--bd)] text-[var(--tx-3)] hover:text-[var(--tx-1)] text-xs transition-colors">
                   <RefreshCw className="w-3 h-3" /> Regénérer
                 </button>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-white text-sm font-mono tracking-wider">
+                <span className="text-[var(--tx-1)] text-sm font-mono tracking-wider">
                   {showResetPwd ? generatedReset : '• '.repeat(7).trim()}
                 </span>
                 <div className="flex items-center gap-1.5">
                   <button onClick={() => setShowResetPwd(!showResetPwd)} type="button"
-                    className="p-1.5 rounded-lg bg-[#252637] text-gray-400 hover:text-white transition-colors">
+                    className="p-1.5 rounded-lg bg-[var(--bd)] text-[var(--tx-3)] hover:text-[var(--tx-1)] transition-colors">
                     {showResetPwd ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   </button>
                   <CopyButton text={generatedReset} />
@@ -393,19 +393,19 @@ export default function AdminManager({ admins: initialAdmins, currentUserId }: P
 
             {/* OU saisie manuelle */}
             <div className="mb-4">
-              <p className="text-gray-500 text-xs mb-2">Ou saisir manuellement :</p>
+              <p className="text-[var(--tx-4)] text-xs mb-2">Ou saisir manuellement :</p>
               <input
                 type="password"
                 value={manualReset}
                 onChange={e => { setManualReset(e.target.value); setGeneratedReset('') }}
                 placeholder="Minimum 8 caractères"
-                className="w-full px-3 py-2.5 bg-[#0A0B10] border border-[#252637] rounded-xl text-white text-sm focus:outline-none focus:border-accent"
+                className="w-full px-3 py-2.5 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-1)] text-sm focus:outline-none focus:border-accent"
               />
             </div>
 
             <div className="flex gap-3 mb-3">
               <button onClick={() => setResetTarget(null)}
-                className="flex-1 py-2.5 rounded-xl border border-[#252637] text-gray-400 text-sm hover:border-accent transition-colors">
+                className="flex-1 py-2.5 rounded-xl border border-[var(--bd)] text-[var(--tx-3)] text-sm hover:border-accent transition-colors">
                 Annuler
               </button>
               <button

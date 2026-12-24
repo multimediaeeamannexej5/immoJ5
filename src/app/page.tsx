@@ -67,7 +67,7 @@ export default async function HomePage() {
   }
 
   return (
-    <main className="bg-[#0A0B10] min-h-screen">
+    <main className="bg-[var(--bg-base)] min-h-screen">
       {/* JSON-LD — données structurées pour Google */}
       <script
         type="application/ld+json"

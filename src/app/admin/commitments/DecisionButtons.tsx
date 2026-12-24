@@ -46,7 +46,7 @@ export default function DecisionButtons({ id }: { id: string }) {
       )}
       {message
         ? <p role="alert" className="text-orange-300 text-xs max-w-[240px] text-right">{message}</p>
-        : <p className="text-gray-500 text-xs">Le donateur sera prévenu par email.</p>}
+        : <p className="text-[var(--tx-4)] text-xs">Le donateur sera prévenu par email.</p>}
     </div>
   )
 }

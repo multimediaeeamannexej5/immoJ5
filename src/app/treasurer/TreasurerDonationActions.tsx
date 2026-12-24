@@ -47,7 +47,7 @@ export default function TreasurerDonationActions({
     }
   }
 
-  if (done) return <span className="text-gray-500 text-xs italic">Mis à jour</span>
+  if (done) return <span className="text-[var(--tx-4)] text-xs italic">Mis à jour</span>
   if (currentStatus === 'validated') return <span className="text-emerald-400 text-xs"><FontAwesomeIcon icon={faCheck} className="mr-1" />Validé</span>
 
   /* proxyUrl masque l'URL Supabase — seul /api/proof?id=... est visible */
@@ -57,23 +57,23 @@ export default function TreasurerDonationActions({
   return (
     <div className="relative">
       <button onClick={() => setOpen(!open)}
-        className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0A0B10] border border-[#252637] text-gray-300 text-xs hover:border-accent/40 transition-colors">
+        className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[var(--bg-base)] border border-[var(--bd)] text-[var(--tx-2)] text-xs hover:border-accent/40 transition-colors">
         Actions <ChevronDown className={`w-3 h-3 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-8 z-50 w-72 bg-[#14151E] border border-[#252637] rounded-xl shadow-xl p-3">
+        <div className="absolute right-0 top-8 z-50 w-72 bg-[var(--bg-card)] border border-[var(--bd)] rounded-xl shadow-xl p-3">
 
           {/* ── Reçu de paiement ────────────────────────────────── */}
           {proofUrl && (
             <div className="mb-3">
-              <p className="text-gray-500 text-[10px] font-semibold uppercase tracking-wider mb-1.5">
+              <p className="text-[var(--tx-4)] text-xs font-semibold uppercase tracking-wider mb-1.5">
                 Reçu de paiement
               </p>
 
               {showInline ? (
                 /* Aperçu inline via proxy — URL Supabase masquée */
-                <div className="rounded-lg overflow-hidden border border-[#252637] bg-[#0A0B10] mb-1.5">
+                <div className="rounded-lg overflow-hidden border border-[var(--bd)] bg-[var(--bg-base)] mb-1.5">
                   <img
                     src={proxyUrl}
                     alt="Reçu de paiement"
@@ -83,9 +83,9 @@ export default function TreasurerDonationActions({
                 </div>
               ) : (
                 /* Fallback : PDF ou image échouée */
-                <div className="flex items-center gap-2 p-2 rounded-lg bg-[#0A0B10] border border-[#252637] mb-1.5">
-                  <ImageOff className="w-4 h-4 text-gray-500 flex-shrink-0" />
-                  <span className="text-gray-400 text-xs">
+                <div className="flex items-center gap-2 p-2 rounded-lg bg-[var(--bg-base)] border border-[var(--bd)] mb-1.5">
+                  <ImageOff className="w-4 h-4 text-[var(--tx-4)] flex-shrink-0" />
+                  <span className="text-[var(--tx-3)] text-xs">
                     {imgFailed
                       ? 'Format non prévisualisable (PDF)'
                       : 'Fichier non prévisualisable'}
@@ -104,9 +104,9 @@ export default function TreasurerDonationActions({
 
           {/* ── Note donateur ────────────────────────────────────── */}
           {notes && (
-            <div className="mb-3 p-2 bg-[#0A0B10] rounded-lg border border-[#252637]">
-              <div className="flex items-start gap-1.5 text-xs text-gray-400">
-                <FileText className="w-3 h-3 flex-shrink-0 mt-0.5 text-gray-500" />
+            <div className="mb-3 p-2 bg-[var(--bg-base)] rounded-lg border border-[var(--bd)]">
+              <div className="flex items-start gap-1.5 text-xs text-[var(--tx-3)]">
+                <FileText className="w-3 h-3 flex-shrink-0 mt-0.5 text-[var(--tx-4)]" />
                 <span className="break-all">{notes}</span>
               </div>
             </div>
@@ -118,7 +118,7 @@ export default function TreasurerDonationActions({
             onChange={e => setNote(e.target.value)}
             placeholder="Note interne (optionnel)..."
             rows={2}
-            className="w-full text-xs px-2 py-1.5 bg-[#0A0B10] border border-[#252637] rounded-lg text-gray-300 placeholder-gray-600 focus:outline-none focus:border-accent resize-none mb-3"
+            className="w-full text-xs px-2 py-1.5 bg-[var(--bg-base)] border border-[var(--bd)] rounded-lg text-[var(--tx-2)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent resize-none mb-3"
           />
 
           {/* ── Boutons d'action ─────────────────────────────────── */}
@@ -147,7 +147,7 @@ export default function TreasurerDonationActions({
           </div>
 
           <button onClick={() => setOpen(false)}
-            className="w-full mt-2 text-xs text-gray-600 hover:text-gray-400 transition-colors">
+            className="w-full mt-2 text-xs text-[var(--tx-5)] hover:text-[var(--tx-3)] transition-colors">
             Fermer
           </button>
         </div>

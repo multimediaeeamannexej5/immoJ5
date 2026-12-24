@@ -70,19 +70,19 @@ export default function DonationModal({ donation, canValidate, onClose }: Props)
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={handleClose} />
 
-      <div className="relative bg-[#14151E] border border-[#252637] rounded-2xl w-full max-w-md shadow-2xl max-h-[90dvh] flex flex-col">
+      <div className="relative bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl w-full max-w-md shadow-2xl max-h-[90dvh] flex flex-col">
 
         {/* ── Header ────────────────────────────────────────── */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#252637]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--bd)]">
           <div>
-            <h2 className="text-white font-bold">Détails du don</h2>
-            <p className="text-gray-500 text-xs mt-0.5">
+            <h2 className="text-[var(--tx-1)] font-bold">Détails du don</h2>
+            <p className="text-[var(--tx-4)] text-xs mt-0.5">
               {new Date(donation.created_at).toLocaleDateString('fr-FR', {
                 day: 'numeric', month: 'long', year: 'numeric',
               })}
             </p>
           </div>
-          <button onClick={handleClose} className="text-gray-400 hover:text-white p-1 transition-colors">
+          <button onClick={handleClose} className="text-[var(--tx-3)] hover:text-[var(--tx-1)] p-1 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -102,36 +102,36 @@ export default function DonationModal({ donation, canValidate, onClose }: Props)
 
           {/* ── Details grid ──────────────────────────────────── */}
           <div className="grid grid-cols-2 gap-2">
-            <div className="bg-[#0A0B10] border border-[#252637] rounded-xl p-3">
-              <div className="text-gray-500 text-xs mb-1">Donateur</div>
-              <div className="text-white text-sm font-medium">{donorName}</div>
+            <div className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl p-3">
+              <div className="text-[var(--tx-4)] text-xs mb-1">Donateur</div>
+              <div className="text-[var(--tx-1)] text-sm font-medium">{donorName}</div>
             </div>
-            <div className="bg-[#0A0B10] border border-[#252637] rounded-xl p-3">
-              <div className="text-gray-500 text-xs mb-1">Montant</div>
+            <div className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl p-3">
+              <div className="text-[var(--tx-4)] text-xs mb-1">Montant</div>
               <div className="text-accent text-sm font-bold">{formatMAD(donation.amount)}</div>
             </div>
-            <div className="bg-[#0A0B10] border border-[#252637] rounded-xl p-3">
-              <div className="text-gray-500 text-xs mb-1">Méthode</div>
-              <div className="text-white text-sm">
+            <div className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl p-3">
+              <div className="text-[var(--tx-4)] text-xs mb-1">Méthode</div>
+              <div className="text-[var(--tx-1)] text-sm">
                 {PAYMENT_METHOD_LABELS[donation.payment_method] ?? donation.payment_method}
               </div>
             </div>
-            <div className="bg-[#0A0B10] border border-[#252637] rounded-xl p-3">
-              <div className="text-gray-500 text-xs mb-1">Pack</div>
-              <div className="text-white text-sm">{donation.donation_packs?.name ?? '—'}</div>
+            <div className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl p-3">
+              <div className="text-[var(--tx-4)] text-xs mb-1">Pack</div>
+              <div className="text-[var(--tx-1)] text-sm">{donation.donation_packs?.name ?? '—'}</div>
             </div>
           </div>
 
           {/* ── Reçu de paiement ──────────────────────────────── */}
           {donation.proof_url && (
             <div>
-              <p className="text-gray-500 text-[10px] font-semibold uppercase tracking-wider mb-1.5">
+              <p className="text-[var(--tx-4)] text-xs font-semibold uppercase tracking-wider mb-1.5">
                 Reçu de paiement
               </p>
 
               {showInline ? (
                 /* Aperçu inline — via proxy, URL Supabase masquée */
-                <div className="rounded-xl overflow-hidden border border-[#252637] bg-[#0A0B10] mb-2">
+                <div className="rounded-xl overflow-hidden border border-[var(--bd)] bg-[var(--bg-base)] mb-2">
                   <img
                     src={proxyUrl}
                     alt="Reçu de paiement"
@@ -141,9 +141,9 @@ export default function DonationModal({ donation, canValidate, onClose }: Props)
                 </div>
               ) : (
                 /* Fallback : PDF ou image échouée */
-                <div className="flex items-center gap-2 p-3 rounded-xl bg-[#0A0B10] border border-[#252637] mb-2">
-                  <ImageOff className="w-4 h-4 text-gray-500 flex-shrink-0" />
-                  <span className="text-gray-400 text-sm">
+                <div className="flex items-center gap-2 p-3 rounded-xl bg-[var(--bg-base)] border border-[var(--bd)] mb-2">
+                  <ImageOff className="w-4 h-4 text-[var(--tx-4)] flex-shrink-0" />
+                  <span className="text-[var(--tx-3)] text-sm">
                     {imgFailed ? 'Format non prévisualisable (PDF)' : 'Fichier non prévisualisable'}
                   </span>
                 </div>
@@ -160,9 +160,9 @@ export default function DonationModal({ donation, canValidate, onClose }: Props)
 
           {/* ── Donor note ────────────────────────────────────── */}
           {donation.notes && (
-            <div className="flex items-start gap-2 p-3 bg-[#0A0B10] border border-[#252637] rounded-xl">
-              <FileText className="w-4 h-4 text-gray-500 flex-shrink-0 mt-0.5" />
-              <span className="text-gray-400 text-sm">{donation.notes}</span>
+            <div className="flex items-start gap-2 p-3 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl">
+              <FileText className="w-4 h-4 text-[var(--tx-4)] flex-shrink-0 mt-0.5" />
+              <span className="text-[var(--tx-3)] text-sm">{donation.notes}</span>
             </div>
           )}
 
@@ -174,7 +174,7 @@ export default function DonationModal({ donation, canValidate, onClose }: Props)
                 onChange={e => setNote(e.target.value)}
                 placeholder="Note interne (optionnel)..."
                 rows={2}
-                className="w-full text-sm px-3 py-2 bg-[#0A0B10] border border-[#252637] rounded-xl text-gray-300 placeholder-gray-600 focus:outline-none focus:border-accent resize-none"
+                className="w-full text-sm px-3 py-2 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-2)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent resize-none"
               />
               <div className="grid grid-cols-3 gap-2">
                 <button onClick={() => act('validate')} disabled={!!loading}
@@ -203,7 +203,7 @@ export default function DonationModal({ donation, canValidate, onClose }: Props)
           )}
 
           <button onClick={handleClose}
-            className="w-full py-2 text-gray-500 hover:text-gray-300 text-sm transition-colors">
+            className="w-full py-2 text-[var(--tx-4)] hover:text-[var(--tx-2)] text-sm transition-colors">
             Fermer
           </button>
         </div>

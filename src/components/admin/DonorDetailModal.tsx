@@ -38,10 +38,10 @@ export default function DonorDetailModal({ donor, canDelete = false, onClose }: 
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="relative bg-[#14151E] border border-[#252637] rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div className="relative bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl">
 
         {/* ── Header ──────────────────────────────────────── */}
-        <div className="sticky top-0 bg-[#14151E] border-b border-[#252637] px-5 py-4 flex items-center justify-between z-10">
+        <div className="sticky top-0 bg-[var(--bg-card)] border-b border-[var(--bd)] px-5 py-4 flex items-center justify-between z-10">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-accent/20 border border-accent/30 flex items-center justify-center flex-shrink-0">
               <span className="text-accent font-bold text-sm">
@@ -49,15 +49,15 @@ export default function DonorDetailModal({ donor, canDelete = false, onClose }: 
               </span>
             </div>
             <div>
-              <h2 className="text-white font-bold">{donor.full_name ?? 'Anonyme'}</h2>
-              <p className="text-gray-500 text-xs">
+              <h2 className="text-[var(--tx-1)] font-bold">{donor.full_name ?? 'Anonyme'}</h2>
+              <p className="text-[var(--tx-4)] text-xs">
                 Inscrit le {new Date(donor.created_at).toLocaleDateString('fr-FR', {
                   day: 'numeric', month: 'long', year: 'numeric',
                 })}
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-white p-1 transition-colors">
+          <button onClick={onClose} className="text-[var(--tx-3)] hover:text-[var(--tx-1)] p-1 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -67,27 +67,27 @@ export default function DonorDetailModal({ donor, canDelete = false, onClose }: 
           {/* ── Info chips ──────────────────────────────────── */}
           <div className="flex flex-wrap gap-2">
             {donor.phone && (
-              <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0A0B10] border border-[#252637] rounded-lg text-gray-300 text-xs">
-                <Phone className="w-3.5 h-3.5 text-gray-500" />
+              <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--bg-base)] border border-[var(--bd)] rounded-lg text-[var(--tx-2)] text-xs">
+                <Phone className="w-3.5 h-3.5 text-[var(--tx-4)]" />
                 {donor.phone}
               </div>
             )}
             {location && (
-              <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0A0B10] border border-[#252637] rounded-lg text-gray-300 text-xs">
-                <MapPin className="w-3.5 h-3.5 text-gray-500" />
+              <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--bg-base)] border border-[var(--bd)] rounded-lg text-[var(--tx-2)] text-xs">
+                <MapPin className="w-3.5 h-3.5 text-[var(--tx-4)]" />
                 {location}
               </div>
             )}
             {donor.affiliation && (
-              <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0A0B10] border border-[#252637] rounded-lg text-gray-300 text-xs">
-                <Building2 className="w-3.5 h-3.5 text-gray-500" />
+              <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--bg-base)] border border-[var(--bd)] rounded-lg text-[var(--tx-2)] text-xs">
+                <Building2 className="w-3.5 h-3.5 text-[var(--tx-4)]" />
                 {AFFILIATION_LABELS[donor.affiliation] ?? donor.affiliation}
               </div>
             )}
             <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs border ${
               donor.is_public
                 ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10'
-                : 'text-gray-500 border-gray-600/30 bg-gray-600/10'
+                : 'text-[var(--tx-4)] border-gray-600/30 bg-gray-600/10'
             }`}>
               {donor.is_public ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
               {donor.is_public ? 'Public' : 'Anonyme'}
@@ -96,34 +96,34 @@ export default function DonorDetailModal({ donor, canDelete = false, onClose }: 
 
           {/* ── Stats ───────────────────────────────────────── */}
           <div className="grid grid-cols-3 gap-2">
-            <div className="bg-[#0A0B10] border border-[#252637] rounded-xl p-3 text-center">
+            <div className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl p-3 text-center">
               <div className="text-accent font-bold text-sm">{formatMAD(donor.totalValidated)}</div>
-              <div className="text-gray-500 text-xs mt-0.5">Total validé</div>
+              <div className="text-[var(--tx-4)] text-xs mt-0.5">Total validé</div>
             </div>
-            <div className="bg-[#0A0B10] border border-[#252637] rounded-xl p-3 text-center">
+            <div className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl p-3 text-center">
               <div className="text-yellow-400 font-bold">{donor.pendingCount}</div>
-              <div className="text-gray-500 text-xs mt-0.5">En attente</div>
+              <div className="text-[var(--tx-4)] text-xs mt-0.5">En attente</div>
             </div>
-            <div className="bg-[#0A0B10] border border-[#252637] rounded-xl p-3 text-center">
+            <div className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl p-3 text-center">
               <div className="text-red-400 font-bold">{donor.rejectedCount}</div>
-              <div className="text-gray-500 text-xs mt-0.5">Rejetés</div>
+              <div className="text-[var(--tx-4)] text-xs mt-0.5">Rejetés</div>
             </div>
           </div>
 
           {/* ── Pack progression ─────────────────────────────── */}
           {donor.packName && (
-            <div className="bg-[#0A0B10] border border-[#252637] rounded-xl p-4">
+            <div className="bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl p-4">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-white text-sm font-medium">{donor.packName}</span>
+                <span className="text-[var(--tx-1)] text-sm font-medium">{donor.packName}</span>
                 <span className="text-accent font-bold text-sm">{donor.progressPct ?? 0}%</span>
               </div>
               {donor.packTotal && (
                 <>
-                  <div className="h-1.5 bg-[#252637] rounded-full overflow-hidden mb-1.5">
+                  <div className="h-1.5 bg-[var(--bd)] rounded-full overflow-hidden mb-1.5">
                     <div className="h-full bg-accent rounded-full transition-all"
                       style={{ width: `${donor.progressPct ?? 0}%` }} />
                   </div>
-                  <div className="flex justify-between text-xs text-gray-500">
+                  <div className="flex justify-between text-xs text-[var(--tx-4)]">
                     <span>{formatMAD(donor.totalValidated)} versés</span>
                     <span>sur {formatMAD(donor.packTotal)}</span>
                   </div>
@@ -134,36 +134,36 @@ export default function DonorDetailModal({ donor, canDelete = false, onClose }: 
 
           {/* ── Donation history ─────────────────────────────── */}
           <div>
-            <h3 className="text-white font-semibold text-sm mb-3">
+            <h3 className="text-[var(--tx-1)] font-semibold text-sm mb-3">
               Historique des dons
-              <span className="ml-2 text-gray-600 font-normal text-xs">({sorted.length})</span>
+              <span className="ml-2 text-[var(--tx-5)] font-normal text-xs">({sorted.length})</span>
             </h3>
 
             {sorted.length === 0 ? (
-              <p className="text-gray-600 text-sm text-center py-4">Aucun don enregistré.</p>
+              <p className="text-[var(--tx-5)] text-sm text-center py-4">Aucun don enregistré.</p>
             ) : (
               <div className="space-y-2">
                 {sorted.map(d => (
                   <div key={d.id}
-                    className="flex items-center justify-between p-3 bg-[#0A0B10] border border-[#252637] rounded-xl">
+                    className="flex items-center justify-between p-3 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className={`px-2 py-0.5 rounded-full text-xs border flex-shrink-0 ${STATUS_COLORS[d.status] ?? ''}`}>
                         {STATUS_LABELS[d.status] ?? d.status}
                       </span>
-                      <span className="text-gray-500 text-xs truncate">
+                      <span className="text-[var(--tx-4)] text-xs truncate">
                         {PAYMENT_METHOD_LABELS[d.payment_method] ?? d.payment_method}
                       </span>
                       {d.proof_url && (
                         <a href={`/api/proof?id=${d.id}`} target="_blank" rel="noopener noreferrer"
                           title="Voir la preuve"
-                          className="text-accent hover:text-accent/70 flex-shrink-0">
+                          className="text-accent hover:text-accent flex-shrink-0">
                           <ExternalLink className="w-3 h-3" />
                         </a>
                       )}
                     </div>
                     <div className="text-right flex-shrink-0 ml-3">
                       <div className="text-accent font-semibold text-sm">{formatMAD(d.amount)}</div>
-                      <div className="text-gray-600 text-xs">
+                      <div className="text-[var(--tx-5)] text-xs">
                         {new Date(d.created_at).toLocaleDateString('fr-FR')}
                       </div>
                     </div>
@@ -192,7 +192,7 @@ function DeleteDonorSection({ donor, onDone }: { donor: UserRow; onDone: () => v
   const [error,   setError]   = useState<string | null>(null)
 
   const expected = (donor.full_name ?? '').trim() || 'SUPPRIMER'
-  const field = 'w-full text-sm px-3 py-2 bg-[#0A0B10] border border-[#252637] rounded-xl text-gray-200 placeholder-gray-600 focus:outline-none focus:border-red-500/60'
+  const field = 'w-full text-sm px-3 py-2 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-2)] placeholder-[var(--tx-5)] focus:outline-none focus:border-red-500/60'
 
   async function submit() {
     setLoading(true); setError(null)
@@ -208,7 +208,7 @@ function DeleteDonorSection({ donor, onDone }: { donor: UserRow; onDone: () => v
 
   if (!open) {
     return (
-      <div className="pt-4 border-t border-[#252637]">
+      <div className="pt-4 border-t border-[var(--bd)]">
         <button onClick={() => setOpen(true)}
           className="flex items-center gap-2 px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm hover:bg-red-500/20 transition-colors">
           <Trash2 className="w-4 h-4" /> Supprimer ce donateur
@@ -218,7 +218,7 @@ function DeleteDonorSection({ donor, onDone }: { donor: UserRow; onDone: () => v
   }
 
   return (
-    <div className="pt-4 border-t border-[#252637] space-y-3">
+    <div className="pt-4 border-t border-[var(--bd)] space-y-3">
       <div className="flex items-start gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/30">
         <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
         <div className="text-sm text-red-200 space-y-1">
@@ -228,7 +228,7 @@ function DeleteDonorSection({ donor, onDone }: { donor: UserRow; onDone: () => v
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+      <label className="flex items-center gap-2 text-sm text-[var(--tx-2)] cursor-pointer">
         <input type="checkbox" checked={notify} onChange={e => setNotify(e.target.checked)} className="w-4 h-4 accent-red-500" />
         Prévenir le donateur par email
       </label>
@@ -238,8 +238,8 @@ function DeleteDonorSection({ donor, onDone }: { donor: UserRow; onDone: () => v
         className={`${field} resize-none`} />
 
       <div>
-        <p className="text-gray-500 text-xs mb-1">
-          Pour confirmer, tapez le nom du donateur : <b className="text-gray-300">{expected}</b>
+        <p className="text-[var(--tx-4)] text-xs mb-1">
+          Pour confirmer, tapez le nom du donateur : <b className="text-[var(--tx-2)]">{expected}</b>
         </p>
         <input value={name} onChange={e => setName(e.target.value)} className={field} autoComplete="off" />
       </div>
@@ -248,7 +248,7 @@ function DeleteDonorSection({ donor, onDone }: { donor: UserRow; onDone: () => v
 
       <div className="flex gap-2">
         <button onClick={() => { setOpen(false); setError(null); setName('') }}
-          className="flex-1 py-2 rounded-xl border border-[#252637] text-gray-400 text-sm hover:text-white">
+          className="flex-1 py-2 rounded-xl border border-[var(--bd)] text-[var(--tx-3)] text-sm hover:text-[var(--tx-1)]">
           Annuler
         </button>
         <button onClick={submit}

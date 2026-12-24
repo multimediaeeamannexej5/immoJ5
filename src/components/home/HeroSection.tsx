@@ -16,7 +16,7 @@ export default async function HeroSection({ progress }: Props) {
   const donors    = progress?.active_donors   ?? 0
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden">
+    <section className="force-dark relative min-h-screen flex flex-col items-center justify-center overflow-hidden">
 
       {/* ── Background slideshow ──────────────────────────────────────── */}
       <div className="absolute inset-0">
@@ -68,9 +68,9 @@ export default async function HeroSection({ progress }: Props) {
         {/* Progress bar */}
         <div className="max-w-2xl mx-auto mb-10">
           <div className="flex justify-between text-sm mb-2">
-            <span className="text-white/70">{h.collected}</span>
+            <span className="text-white/85">{h.collected}</span>
             <span className="text-accent font-bold text-lg">{pct}%</span>
-            <span className="text-white/70">{h.objective}</span>
+            <span className="text-white/85">{h.objective}</span>
           </div>
           <div className="h-4 bg-white/10 backdrop-blur-sm rounded-full border border-white/20 overflow-hidden">
             <div
@@ -82,7 +82,7 @@ export default async function HeroSection({ progress }: Props) {
           </div>
           <div className="flex justify-between mt-2 text-sm">
             <span className="text-white font-semibold">{formatMAD(collected)}</span>
-            <span className="text-white/50">{formatMAD(goal)}</span>
+            <span className="text-white/80">{formatMAD(goal)}</span>
           </div>
         </div>
 
@@ -95,7 +95,7 @@ export default async function HeroSection({ progress }: Props) {
           ].map(stat => (
             <div key={stat.label} className="text-center">
               <div className="text-2xl sm:text-3xl font-bold text-white">{stat.value}</div>
-              <div className="text-white/60 text-sm mt-1">{stat.label}</div>
+              <div className="text-white/85 text-sm mt-1">{stat.label}</div>
             </div>
           ))}
         </div>
@@ -116,7 +116,7 @@ export default async function HeroSection({ progress }: Props) {
       </div>
 
       {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-white/50">
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden [@media(min-height:940px)]:flex flex-col items-center gap-1 text-white/80">
         <span className="text-xs">{h.scroll}</span>
         <div className="w-5 h-8 border border-white/30 rounded-full flex justify-center pt-1">
           <div className="w-1 h-2 bg-accent rounded-full animate-bounce" />

@@ -92,8 +92,8 @@ export default function UsersClient({ rows, canDelete = false }: { rows: UserRow
       {/* ── Header ────────────────────────────────────────── */}
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Donateurs</h1>
-          <p className="text-gray-400 text-sm mt-1">{rows.length} inscrit{rows.length > 1 ? 's' : ''}</p>
+          <h1 className="text-2xl font-bold text-[var(--tx-1)]">Donateurs</h1>
+          <p className="text-[var(--tx-3)] text-sm mt-1">{rows.length} inscrit{rows.length > 1 ? 's' : ''}</p>
         </div>
         <DonorExportButton donors={exportData} />
       </div>
@@ -109,7 +109,7 @@ export default function UsersClient({ rows, canDelete = false }: { rows: UserRow
               className={`px-4 py-2 rounded-xl text-sm font-medium border transition-all ${
                 activeTab === tab.key
                   ? 'bg-accent/15 text-accent border-accent/30'
-                  : 'bg-[#14151E] text-gray-400 border-[#252637] hover:text-white hover:border-accent/20'
+                  : 'bg-[var(--bg-card)] text-[var(--tx-3)] border-[var(--bd)] hover:text-[var(--tx-1)] hover:border-accent/20'
               }`}>
               {tab.label}
               <span className="ml-1.5 text-xs opacity-60">{count}</span>
@@ -119,18 +119,18 @@ export default function UsersClient({ rows, canDelete = false }: { rows: UserRow
       </div>
 
       {/* ── List ──────────────────────────────────────────── */}
-      <div className="bg-[#14151E] border border-[#252637] rounded-2xl overflow-hidden">
+      <div className="bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl overflow-hidden">
         {!filtered.length ? (
           <div className="py-16 text-center">
-            <Users className="w-10 h-10 text-gray-700 mx-auto mb-3" />
-            <p className="text-gray-500">Aucun donateur dans cette catégorie.</p>
+            <Users className="w-10 h-10 text-[var(--tx-5)] mx-auto mb-3" />
+            <p className="text-[var(--tx-4)]">Aucun donateur dans cette catégorie.</p>
           </div>
         ) : (
-          <div className="divide-y divide-[#252637]">
+          <div className="divide-y divide-[var(--bd)]">
             {filtered.map(p => (
               <div key={p.id}
                 onClick={() => setSelected(p)}
-                className="flex items-center justify-between px-5 py-4 hover:bg-[#1E1F2E] transition-colors cursor-pointer group">
+                className="flex items-center justify-between px-5 py-4 hover:bg-[var(--bg-hover)] transition-colors cursor-pointer group">
 
                 {/* Left: avatar + name + phone */}
                 <div className="flex items-center gap-3 min-w-0">
@@ -140,9 +140,9 @@ export default function UsersClient({ rows, canDelete = false }: { rows: UserRow
                     </span>
                   </div>
                   <div className="min-w-0">
-                    <div className="text-white text-sm font-medium">{p.full_name ?? '—'}</div>
+                    <div className="text-[var(--tx-1)] text-sm font-medium">{p.full_name ?? '—'}</div>
                     {p.phone && (
-                      <div className="text-gray-500 text-xs mt-0.5">{p.phone}</div>
+                      <div className="text-[var(--tx-4)] text-xs mt-0.5">{p.phone}</div>
                     )}
                   </div>
                 </div>
@@ -154,7 +154,7 @@ export default function UsersClient({ rows, canDelete = false }: { rows: UserRow
                       {AFFILIATION_LABELS[p.affiliation]}
                     </span>
                   ) : (
-                    <span className="hidden sm:inline text-gray-600 text-xs">—</span>
+                    <span className="hidden sm:inline text-[var(--tx-5)] text-xs">—</span>
                   )}
                   {/* Indicateurs de paiement */}
                   {p.hasOverdue && (
@@ -172,7 +172,7 @@ export default function UsersClient({ rows, canDelete = false }: { rows: UserRow
                       {p.pendingCount} en attente
                     </span>
                   )}
-                  <span className="text-gray-600 group-hover:text-accent transition-colors">›</span>
+                  <span className="text-[var(--tx-5)] group-hover:text-accent transition-colors">›</span>
                 </div>
               </div>
             ))}

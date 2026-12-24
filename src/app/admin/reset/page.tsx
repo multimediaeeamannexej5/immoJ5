@@ -33,8 +33,8 @@ export default async function ResetPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white">Réinitialisation des finances</h1>
-        <p className="text-gray-400 text-sm mt-1">Super Admin uniquement</p>
+        <h1 className="text-2xl font-bold text-[var(--tx-1)]">Réinitialisation des finances</h1>
+        <p className="text-[var(--tx-3)] text-sm mt-1">Super Admin uniquement</p>
       </div>
       <ResetFinances
         counts={{ withAccount: withAccount ?? 0, withoutAccount: withoutAccount ?? 0, commitments: commitments ?? 0 }}

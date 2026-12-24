@@ -7,8 +7,8 @@ import type { DonationPack } from '@/types'
 import { formatMAD } from '@/lib/utils'
 import { savePack } from './actions'
 
-const field = 'w-full text-sm px-3 py-2 bg-[#0A0B10] border border-[#252637] rounded-xl text-gray-200 placeholder-gray-600 focus:outline-none focus:border-accent'
-const label = 'block text-gray-400 text-xs mb-1'
+const field = 'w-full text-sm px-3 py-2 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-2)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent'
+const label = 'block text-[var(--tx-3)] text-xs mb-1'
 
 export default function PacksManager({ packs, counts }: { packs: DonationPack[]; counts: Record<string, number> }) {
   const [editing, setEditing] = useState<string | null>(null)   // id du pack, ou 'new'
@@ -18,8 +18,8 @@ export default function PacksManager({ packs, counts }: { packs: DonationPack[];
     <div className="max-w-4xl mx-auto">
       <div className="mb-8 flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Packs</h1>
-          <p className="text-gray-400 text-sm mt-1">Les packs proposés aux donateurs. Pour retirer un pack, masquez-le.</p>
+          <h1 className="text-2xl font-bold text-[var(--tx-1)]">Packs</h1>
+          <p className="text-[var(--tx-3)] text-sm mt-1">Les packs proposés aux donateurs. Pour retirer un pack, masquez-le.</p>
         </div>
         <button onClick={() => setEditing('new')}
           className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent text-white text-sm font-semibold hover:bg-accent-hover transition-colors flex-shrink-0">
@@ -27,7 +27,7 @@ export default function PacksManager({ packs, counts }: { packs: DonationPack[];
         </button>
       </div>
 
-      <div className="bg-[#14151E] border border-[#252637] rounded-2xl overflow-hidden divide-y divide-[#252637]">
+      <div className="bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl overflow-hidden divide-y divide-[var(--bd)]">
         {editing === 'new' && (
           <PackForm key="new" count={0} nextOrder={nextOrder} onClose={() => setEditing(null)} />
         )}
@@ -37,23 +37,23 @@ export default function PacksManager({ packs, counts }: { packs: DonationPack[];
           <div key={p.id} className="flex items-center justify-between gap-4 px-5 py-4">
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className={`font-medium text-sm ${p.is_active ? 'text-white' : 'text-gray-500'}`}>{p.name}</span>
+                <span className={`font-medium text-sm ${p.is_active ? 'text-[var(--tx-1)]' : 'text-[var(--tx-4)]'}`}>{p.name}</span>
                 {!p.is_active && (
-                  <span className="px-2 py-0.5 rounded-full text-xs border border-[#252637] text-gray-400">Masqué</span>
+                  <span className="px-2 py-0.5 rounded-full text-xs border border-[var(--bd)] text-[var(--tx-3)]">Masqué</span>
                 )}
               </div>
-              <p className="text-gray-400 text-xs mt-1">
+              <p className="text-[var(--tx-3)] text-xs mt-1">
                 {formatMAD(p.monthly_amount)} / mois · {formatMAD(p.total_cost)} au total · {counts[p.id] ?? 0} engagement(s) en cours
               </p>
             </div>
             <button onClick={() => setEditing(p.id)} aria-label={`Modifier ${p.name}`}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#252637] text-gray-300 text-xs hover:border-accent/50 hover:text-white transition-colors flex-shrink-0">
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[var(--bd)] text-[var(--tx-2)] text-xs hover:border-accent/50 hover:text-[var(--tx-1)] transition-colors flex-shrink-0">
               <Pencil className="w-3.5 h-3.5" /> Modifier
             </button>
           </div>
         ))}
         {!packs.length && editing !== 'new' && (
-          <p className="p-10 text-center text-gray-500 text-sm">Aucun pack pour le moment.</p>
+          <p className="p-10 text-center text-[var(--tx-4)] text-sm">Aucun pack pour le moment.</p>
         )}
       </div>
     </div>
@@ -97,7 +97,7 @@ function PackForm({ pack, count, nextOrder, onClose }: {
   }
 
   return (
-    <form onSubmit={submit} className="p-5 bg-[#1E1F2E] space-y-4">
+    <form onSubmit={submit} className="p-5 bg-[var(--bg-hover)] space-y-4">
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
           <label htmlFor="pack-name" className={label}>Nom du pack</label>
@@ -125,11 +125,11 @@ function PackForm({ pack, count, nextOrder, onClose }: {
         </div>
       </div>
 
-      <p className="text-gray-300 text-sm">
-        Objectif calculé : <b className="text-white">{objective > 0 ? formatMAD(objective) : '—'}</b>
+      <p className="text-[var(--tx-2)] text-sm">
+        Objectif calculé : <b className="text-[var(--tx-1)]">{objective > 0 ? formatMAD(objective) : '—'}</b>
       </p>
 
-      <label className="flex items-center gap-2 text-sm text-gray-200 cursor-pointer">
+      <label className="flex items-center gap-2 text-sm text-[var(--tx-2)] cursor-pointer">
         <input type="checkbox" checked={active} onChange={e => setActive(e.target.checked)} className="w-4 h-4 accent-red-600" />
         Visible sur le site
       </label>
@@ -152,7 +152,7 @@ function PackForm({ pack, count, nextOrder, onClose }: {
           {loading && <Loader2 className="w-4 h-4 animate-spin" />} Enregistrer
         </button>
         <button type="button" onClick={onClose} disabled={loading}
-          className="px-4 py-2 rounded-xl border border-[#3a3c52] text-gray-300 text-sm hover:text-white transition-colors">
+          className="px-4 py-2 rounded-xl border border-[var(--bd-strong)] text-[var(--tx-2)] text-sm hover:text-[var(--tx-1)] transition-colors">
           Annuler
         </button>
       </div>

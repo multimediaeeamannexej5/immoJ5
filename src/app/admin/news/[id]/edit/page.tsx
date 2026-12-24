@@ -26,13 +26,13 @@ export default async function EditArticlePage({ params }: Props) {
       <div className="mb-8">
         <Link
           href="/admin/news"
-          className="inline-flex items-center gap-1.5 text-gray-400 hover:text-white text-sm mb-4 transition-colors"
+          className="inline-flex items-center gap-1.5 text-[var(--tx-3)] hover:text-[var(--tx-1)] text-sm mb-4 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Retour aux actualités
         </Link>
-        <h1 className="text-2xl font-bold text-white">Modifier l&apos;article</h1>
-        <p className="text-gray-400 text-sm mt-1 truncate">{data.title}</p>
+        <h1 className="text-2xl font-bold text-[var(--tx-1)]">Modifier l&apos;article</h1>
+        <p className="text-[var(--tx-3)] text-sm mt-1 truncate">{data.title}</p>
       </div>
       <NewsEditor article={data as NewsPost} />
     </div>

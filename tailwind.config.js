@@ -7,6 +7,28 @@ module.exports = {
   ],
   theme: {
     extend: {
+      // Tailles de lecture : 14 px au minimum, 16 px pour le texte courant
+      fontSize: {
+        xs:   ['0.875rem',     { lineHeight: '1.25rem' }],
+        sm:   ['var(--fs-sm)', { lineHeight: '1.5rem' }],
+        base: ['1.125rem',     { lineHeight: '1.75rem' }],
+        lg:   ['1.25rem',      { lineHeight: '1.75rem' }],
+        xl:   ['1.375rem',     { lineHeight: '1.875rem' }],
+      },
+      // En texte, ces couleurs changent avec le thème pour rester lisibles
+      textColor: {
+        accent: {
+          DEFAULT: 'rgb(var(--accent-text-rgb) / <alpha-value>)',
+          hover:   'rgb(var(--accent-text-rgb) / <alpha-value>)',
+          light:   'rgb(var(--accent-text-rgb) / <alpha-value>)',
+        },
+        ...Object.fromEntries(
+          ['emerald', 'yellow', 'red', 'orange', 'blue', 'sky', 'purple'].map(c => {
+            const v = `rgb(var(--c-${c}) / <alpha-value>)`
+            return [c, { 200: v, 300: v, 400: v, 500: v }]
+          }),
+        ),
+      },
       colors: {
         // ── Accent themeable (CSS var: teal dark / rouge light) ──────────
         accent: {

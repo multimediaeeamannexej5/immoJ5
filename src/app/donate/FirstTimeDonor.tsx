@@ -121,7 +121,7 @@ export default function FirstTimeDonor({ packs }: { packs: DonationPack[] }) {
           return (
             <div key={n} className="flex items-center gap-2 flex-1">
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 transition-all ${
-                done   ? 'bg-emerald-500 text-white' :
+                done   ? 'bg-emerald-700 text-white' :
                 active ? 'bg-accent text-white' :
                          'bg-[var(--bg-card)] border border-[var(--bd)] text-[var(--tx-4)]'
               }`}>

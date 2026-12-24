@@ -26,8 +26,8 @@ export default async function AdminsPage() {
   return (
     <div className="max-w-4xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white">Gestion des Admins</h1>
-        <p className="text-gray-400 text-sm mt-1">Super Admin uniquement</p>
+        <h1 className="text-2xl font-bold text-[var(--tx-1)]">Gestion des Admins</h1>
+        <p className="text-[var(--tx-3)] text-sm mt-1">Super Admin uniquement</p>
       </div>
       <AdminManager admins={admins ?? []} currentUserId={user.id} />
     </div>

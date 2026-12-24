@@ -3,6 +3,7 @@ import './globals.css'
 import { config } from '@fortawesome/fontawesome-svg-core'
 import '@fortawesome/fontawesome-svg-core/styles.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
+import { THEME_SCRIPT } from '@/lib/theme'
 import FaqBot from '@/components/faq/FaqBot'
 import CookieBanner from '@/components/CookieBanner'
 import { I18nProvider } from '@/components/I18nProvider'
@@ -94,7 +95,10 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { locale, t } = await getI18n()
   return (
-    <html lang={locale}>
+    <html lang={locale} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body style={{ fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }}>
         <I18nProvider locale={locale} dict={t}>
           <ThemeProvider>

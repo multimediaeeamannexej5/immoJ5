@@ -21,7 +21,7 @@ export default function ShareLinkButton({ slug }: { slug: string }) {
       className={`p-2 rounded-lg border transition-all ${
         copied
           ? 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10'
-          : 'border-[#252637] text-gray-400 hover:text-white hover:border-[#3a3b52]'
+          : 'border-[var(--bd)] text-[var(--tx-3)] hover:text-[var(--tx-1)] hover:border-[var(--bd-strong)]'
       }`}
     >
       {copied ? <Check className="w-4 h-4" /> : <Link2 className="w-4 h-4" />}

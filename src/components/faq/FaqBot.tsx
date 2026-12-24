@@ -10,13 +10,13 @@ import type { FaqItem } from '@/types'
 
 const UI = {
   fr: {
-    open: 'Ouvrir les questions fréquentes', close: 'Fermer', title: 'Assistant J5',
+    open: 'Une question ?', close: 'Fermer', title: 'Assistant J5',
     subtitle: 'Réponses aux questions fréquentes', hello: 'Bonjour ! Que souhaitez-vous savoir ?',
     others: 'Autres questions', loading: 'Chargement…',
     empty: 'Les questions ne sont pas disponibles pour le moment.', contact: 'Nous contacter', more: 'En savoir plus',
   },
   en: {
-    open: 'Open frequently asked questions', close: 'Close', title: 'J5 assistant',
+    open: 'Any questions?', close: 'Close', title: 'J5 assistant',
     subtitle: 'Answers to common questions', hello: 'Hello! What would you like to know?',
     others: 'Other questions', loading: 'Loading…',
     empty: 'Questions are not available right now.', contact: 'Contact us', more: 'Learn more',
@@ -76,11 +76,11 @@ export default function FaqBot() {
     <div className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-3">
       {open && (
         <div role="dialog" aria-label={ui.title}
-          className="w-[calc(100vw-2rem)] max-w-sm max-h-[min(560px,calc(100dvh-7rem))] flex flex-col bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl shadow-2xl overflow-hidden">
-          <div className="bg-accent text-white px-4 py-3 flex items-center gap-3 flex-shrink-0">
-            <Bot className="w-6 h-6 flex-shrink-0" />
+          className="w-[calc(100vw-2rem)] max-w-[420px] max-h-[min(640px,calc(100dvh-7rem))] flex flex-col bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl shadow-2xl overflow-hidden">
+          <div className="bg-accent text-white px-4 py-3.5 flex items-center gap-3 flex-shrink-0">
+            <Bot className="w-7 h-7 flex-shrink-0" />
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-sm">{ui.title}</p>
+              <p className="font-semibold text-base">{ui.title}</p>
               <p className="text-xs">{ui.subtitle}</p>
             </div>
             <button onClick={close} aria-label={ui.close} className="p-1.5 rounded-lg hover:bg-white/15 transition-colors">
@@ -120,7 +120,7 @@ export default function FaqBot() {
             <div className="mt-2 flex flex-col gap-2">
               {others.map(i => (
                 <button key={i.id} onClick={() => setSelected(i.id)}
-                  className="text-left px-3 py-2.5 rounded-xl border border-[var(--bd)] text-[var(--tx-1)] text-sm hover:border-accent hover:bg-accent/5 transition-colors">
+                  className="text-left px-3.5 py-3 rounded-xl border border-[var(--bd)] text-[var(--tx-1)] text-sm hover:border-accent hover:bg-accent/5 transition-colors">
                   {tr(i).question}
                 </button>
               ))}
@@ -137,8 +137,8 @@ export default function FaqBot() {
 
       <button ref={buttonRef} onClick={() => open ? close() : setOpen(true)}
         aria-label={open ? ui.close : ui.open} aria-expanded={open}
-        className="w-14 h-14 rounded-full bg-accent text-white shadow-lg flex items-center justify-center hover:bg-accent-hover transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-        {open ? <X className="w-6 h-6" /> : <Bot className="w-7 h-7" />}
+        className="h-14 min-w-14 sm:px-5 rounded-full text-sm font-semibold gap-2 bg-accent text-white shadow-lg flex items-center justify-center hover:bg-accent-hover transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        {open ? <X className="w-6 h-6" /> : <><Bot className="w-7 h-7" /><span className="hidden sm:inline">{ui.open}</span></>}
       </button>
     </div>
   )

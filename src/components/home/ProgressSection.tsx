@@ -27,10 +27,10 @@ export default async function ProgressSection({ progress }: Props) {
   return (
     <section className="py-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
-        <div className="bg-[#0A0B10] rounded-2xl px-8 py-10 text-center mb-10">
+        <div className="text-center mb-14">
           <span className="text-accent text-sm font-semibold uppercase tracking-widest">{p.badge}</span>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mt-2">{p.title}</h2>
-          <p className="text-gray-400 mt-3 max-w-xl mx-auto">
+          <h2 className="text-3xl sm:text-4xl font-bold text-[var(--tx-1)] mt-2">{p.title}</h2>
+          <p className="text-[var(--tx-3)] mt-3 max-w-xl mx-auto">
             {p.subtitle}
           </p>
         </div>
@@ -101,7 +101,7 @@ export default async function ProgressSection({ progress }: Props) {
                   <div className={`text-2xl font-bold ${reached ? 'text-accent' : 'text-[var(--tx-5)]'}`}>
                     {m.label}
                   </div>
-                  <div className={`text-xs mt-1 ${reached ? 'text-accent/70' : 'text-[var(--tx-5)]'}`}>
+                  <div className={`text-xs mt-1 ${reached ? 'text-accent' : 'text-[var(--tx-5)]'}`}>
                     {reached ? <><FontAwesomeIcon icon={faCheck} className="mr-1" />{p.reached}</> : formatMAD(goal * m.pct / 100)}
                   </div>
                 </div>

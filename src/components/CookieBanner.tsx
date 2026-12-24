@@ -31,8 +31,8 @@ export default function CookieBanner() {
     <div
       role="dialog"
       aria-label="Consentement aux cookies"
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[9999] w-[calc(100%-2rem)] max-w-xl
-                 bg-[#14151E] border border-[#252637] rounded-2xl shadow-2xl
+      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[9999] w-[calc(100%-2rem)] max-w-2xl
+                 bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl shadow-2xl
                  px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center gap-4"
     >
       {/* Icon */}
@@ -42,10 +42,10 @@ export default function CookieBanner() {
 
       {/* Text */}
       <div className="flex-1 min-w-0">
-        <p className="text-white text-sm font-medium leading-snug">
+        <p className="text-[var(--tx-1)] text-sm font-medium leading-snug">
           Nous utilisons des cookies
         </p>
-        <p className="text-gray-400 text-xs mt-0.5 leading-relaxed">
+        <p className="text-[var(--tx-3)] text-xs mt-0.5 leading-relaxed">
           Ce site utilise des cookies essentiels pour votre session de connexion et le bon
           fonctionnement de la plateforme. Aucune donnée n&apos;est partagée avec des tiers.{' '}
           <Link href="/about" className="text-accent hover:underline">
@@ -60,8 +60,8 @@ export default function CookieBanner() {
           onClick={decline}
           className="flex-1 sm:flex-none flex items-center justify-center gap-1.5
                      px-4 py-2 rounded-xl text-sm font-medium border
-                     bg-transparent border-[#252637] text-gray-400
-                     hover:border-gray-500 hover:text-white transition-colors"
+                     bg-transparent border-[var(--bd)] text-[var(--tx-3)]
+                     hover:border-[var(--bd-strong)] hover:text-[var(--tx-1)] transition-colors"
         >
           <X className="w-3.5 h-3.5" />
           Refuser

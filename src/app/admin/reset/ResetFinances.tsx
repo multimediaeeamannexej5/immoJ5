@@ -54,20 +54,20 @@ export default function ResetFinances({
     router.refresh()
   }
 
-  const box   = 'bg-[#14151E] border border-[#252637] rounded-2xl p-5'
-  const field = 'w-full text-sm px-3 py-2.5 bg-[#0A0B10] border border-[#252637] rounded-xl text-gray-200 placeholder-gray-600 focus:outline-none focus:border-accent'
+  const box   = 'bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl p-5'
+  const field = 'w-full text-sm px-3 py-2.5 bg-[var(--bg-base)] border border-[var(--bd)] rounded-xl text-[var(--tx-2)] placeholder-[var(--tx-5)] focus:outline-none focus:border-accent'
 
   function Option({ checked, onChange, label, hint, disabled }: {
     checked: boolean; onChange: (v: boolean) => void; label: string; hint: string; disabled?: boolean
   }) {
     return (
-      <label className={`flex items-start gap-3 p-3 rounded-xl border border-[#252637] bg-[#0A0B10] ${disabled ? 'opacity-50' : 'cursor-pointer'}`}>
+      <label className={`flex items-start gap-3 p-3 rounded-xl border border-[var(--bd)] bg-[var(--bg-base)] ${disabled ? 'opacity-50' : 'cursor-pointer'}`}>
         <input type="checkbox" checked={checked} disabled={disabled}
           onChange={e => onChange(e.target.checked)}
           className="mt-0.5 w-4 h-4 accent-red-500" />
         <span>
-          <span className="block text-white text-sm font-medium">{label}</span>
-          <span className="block text-gray-500 text-xs mt-0.5">{hint}</span>
+          <span className="block text-[var(--tx-1)] text-sm font-medium">{label}</span>
+          <span className="block text-[var(--tx-4)] text-xs mt-0.5">{hint}</span>
         </span>
       </label>
     )
@@ -89,7 +89,7 @@ export default function ResetFinances({
           <div className="flex items-center gap-2 text-emerald-400 font-semibold mb-2">
             <CheckCircle2 className="w-5 h-5" /> Réinitialisation terminée
           </div>
-          <p className="text-gray-300 text-sm">
+          <p className="text-[var(--tx-2)] text-sm">
             Supprimé : {result.donations} paiement(s) avec compte, {result.anonymousDonations} paiement(s) sans compte,
             {' '}{result.commitments} engagement(s).{resetProgress ? ' Progression remise à zéro.' : ''}
           </p>
@@ -104,12 +104,12 @@ export default function ResetFinances({
         <>
           {/* Choix */}
           <div className={box}>
-            <h2 className="text-white font-semibold mb-3">Que voulez-vous réinitialiser ?</h2>
+            <h2 className="text-[var(--tx-1)] font-semibold mb-3">Que voulez-vous réinitialiser ?</h2>
             <div className="space-y-2">
               <Option checked={allChosen} onChange={chooseAll} disabled={step === 2}
                 label="Tout supprimer (toutes les finances)"
                 hint="Paiements avec et sans compte, engagements et progression. Les utilisateurs sont conservés." />
-              <div className="h-px bg-[#252637] my-1" />
+              <div className="h-px bg-[var(--bd)] my-1" />
               <Option checked={withAccount} onChange={setWithAccount} disabled={step === 2}
                 label={`Paiements des donateurs avec compte (${counts.withAccount})`}
                 hint="Tous les dons enregistrés par les donateurs inscrits." />
@@ -124,7 +124,7 @@ export default function ResetFinances({
                 hint="Les packs choisis par les donateurs. Leurs comptes restent, ils pourront choisir un nouveau pack." />
             </div>
 
-            <h2 className="text-white font-semibold mt-5 mb-3">Sauvegarde</h2>
+            <h2 className="text-[var(--tx-1)] font-semibold mt-5 mb-3">Sauvegarde</h2>
             <Option checked={backup} onChange={setBackup} disabled={step === 2}
               label="Faire une sauvegarde avant de supprimer (recommandé)"
               hint={backup
@@ -136,9 +136,9 @@ export default function ResetFinances({
           <div className={box}>
             {step === 1 ? (
               <>
-                <h2 className="text-white font-semibold mb-1">1. Tapez le mot de confirmation</h2>
-                <p className="text-gray-500 text-xs mb-3">
-                  Écrivez <b className="text-gray-300">RÉINITIALISER</b> pour recevoir un code par email.
+                <h2 className="text-[var(--tx-1)] font-semibold mb-1">1. Tapez le mot de confirmation</h2>
+                <p className="text-[var(--tx-4)] text-xs mb-3">
+                  Écrivez <b className="text-[var(--tx-2)]">RÉINITIALISER</b> pour recevoir un code par email.
                 </p>
                 <input value={word} onChange={e => setWord(e.target.value)}
                   placeholder="RÉINITIALISER" className={field} autoComplete="off" />
@@ -150,8 +150,8 @@ export default function ResetFinances({
               </>
             ) : (
               <>
-                <h2 className="text-white font-semibold mb-1">2. Saisissez le code reçu</h2>
-                <p className="text-gray-500 text-xs mb-3">
+                <h2 className="text-[var(--tx-1)] font-semibold mb-1">2. Saisissez le code reçu</h2>
+                <p className="text-[var(--tx-4)] text-xs mb-3">
                   Code envoyé à {maskedEmail}. Valable 10 minutes, 5 essais maximum.
                 </p>
                 <input value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
@@ -163,7 +163,7 @@ export default function ResetFinances({
                   Réinitialiser définitivement
                 </button>
                 <button onClick={() => { setStep(1); setCode(''); setError(null) }}
-                  className="mt-2 w-full text-xs text-gray-500 hover:text-gray-300">Annuler</button>
+                  className="mt-2 w-full text-xs text-[var(--tx-4)] hover:text-[var(--tx-2)]">Annuler</button>
               </>
             )}
             {nothingChosen && <p className="text-orange-400 text-sm mt-3">Choisissez au moins un élément.</p>}
@@ -174,18 +174,18 @@ export default function ResetFinances({
 
       {/* Sauvegardes */}
       <div className={box}>
-        <h2 className="text-white font-semibold mb-3">Sauvegardes</h2>
+        <h2 className="text-[var(--tx-1)] font-semibold mb-3">Sauvegardes</h2>
         {!backups.length ? (
-          <p className="text-gray-500 text-sm">Aucune sauvegarde pour le moment.</p>
+          <p className="text-[var(--tx-4)] text-sm">Aucune sauvegarde pour le moment.</p>
         ) : (
-          <div className="divide-y divide-[#252637]">
+          <div className="divide-y divide-[var(--bd)]">
             {backups.map(b => (
               <div key={b.id} className="flex items-center justify-between py-3">
                 <div>
-                  <div className="text-white text-sm">
+                  <div className="text-[var(--tx-1)] text-sm">
                     {new Date(b.created_at).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })}
                   </div>
-                  <div className="text-gray-500 text-xs">
+                  <div className="text-[var(--tx-4)] text-xs">
                     {b.donations} avec compte · {b.anonymous} sans compte
                   </div>
                 </div>

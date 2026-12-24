@@ -1,8 +1,7 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState } from 'react'
-
-type Theme = 'dark' | 'light'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { THEME_KEY, type Theme } from '@/lib/theme'
 
 interface ThemeCtx {
   theme:  Theme
@@ -11,21 +10,41 @@ interface ThemeCtx {
 
 const ThemeContext = createContext<ThemeCtx>({ theme: 'dark', toggle: () => {} })
 
+/** Thème enregistré par le bouton, ou null si le visiteur n'a rien choisi */
+function savedTheme(): Theme | null {
+  try {
+    const v = localStorage.getItem(THEME_KEY)
+    return v === 'light' || v === 'dark' ? v : null
+  } catch {
+    return null
+  }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('dark')
 
-  useEffect(() => {
-    const stored = (typeof window !== 'undefined' ? localStorage.getItem('cp-theme') : null) as Theme | null
-    const initial: Theme = stored === 'light' ? 'light' : 'dark'
-    setTheme(initial)
-    document.documentElement.setAttribute('data-theme', initial)
+  const apply = useCallback((t: Theme) => {
+    setTheme(t)
+    document.documentElement.setAttribute('data-theme', t)
   }, [])
+
+  useEffect(() => {
+    const device = window.matchMedia('(prefers-color-scheme: light)')
+    const sync   = () => apply(savedTheme() ?? (device.matches ? 'light' : 'dark'))
+    sync()
+    // L'appareil change de réglage (le soir, par exemple) ou un autre onglet change le thème
+    device.addEventListener('change', sync)
+    window.addEventListener('storage', sync)
+    return () => {
+      device.removeEventListener('change', sync)
+      window.removeEventListener('storage', sync)
+    }
+  }, [apply])
 
   function toggle() {
     const next: Theme = theme === 'dark' ? 'light' : 'dark'
-    setTheme(next)
-    localStorage.setItem('cp-theme', next)
-    document.documentElement.setAttribute('data-theme', next)
+    try { localStorage.setItem(THEME_KEY, next) } catch { /* stockage bloqué : valable pour cette page */ }
+    apply(next)
   }
 
   return (

@@ -26,8 +26,8 @@ export default async function CommitmentsPage() {
     <div className="max-w-5xl mx-auto">
       <div className="mb-8 flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Engagements mensuels</h1>
-          <p className="text-gray-400 text-sm mt-1">
+          <h1 className="text-2xl font-bold text-[var(--tx-1)]">Engagements mensuels</h1>
+          <p className="text-[var(--tx-3)] text-sm mt-1">
             {all.length} engagement(s) — {pending.length} demande(s) de changement en attente
           </p>
         </div>
@@ -36,7 +36,7 @@ export default async function CommitmentsPage() {
       {/* ── Demandes de changement en attente ──────────────────── */}
       {pending.length > 0 && (
         <div className="mb-8">
-          <h2 className="text-white font-semibold mb-3 flex items-center gap-2">
+          <h2 className="text-[var(--tx-1)] font-semibold mb-3 flex items-center gap-2">
             <RefreshCw className="w-4 h-4 text-yellow-400" />
             Demandes de changement ({pending.length})
           </h2>
@@ -46,24 +46,24 @@ export default async function CommitmentsPage() {
               const newPack  = (c as any).requested_pack as any
               const profile  = (c as any).profiles as any
               return (
-                <div key={c.id} className="bg-[#14151E] border border-yellow-500/20 rounded-xl p-5">
+                <div key={c.id} className="bg-[var(--bg-card)] border border-yellow-500/20 rounded-xl p-5">
                   <div className="flex items-start justify-between gap-4 flex-wrap">
                     <div>
-                      <p className="text-white font-semibold text-sm">{profile?.full_name ?? 'Donateur anonyme'}</p>
+                      <p className="text-[var(--tx-1)] font-semibold text-sm">{profile?.full_name ?? 'Donateur anonyme'}</p>
                       <div className="flex items-center gap-2 mt-2 text-sm">
-                        <span className="text-gray-400">
+                        <span className="text-[var(--tx-3)]">
                           {pack?.name} ({formatMAD(Number(pack?.monthly_amount))}/mois)
                         </span>
                         <span className="text-yellow-400">→</span>
-                        <span className="text-white font-medium">
+                        <span className="text-[var(--tx-1)] font-medium">
                           {newPack?.name} ({formatMAD(Number(newPack?.monthly_amount))}/mois)
                         </span>
                       </div>
                       {c.change_note && (
-                        <p className="text-gray-500 text-xs mt-1 italic">&ldquo;{c.change_note}&rdquo;</p>
+                        <p className="text-[var(--tx-4)] text-xs mt-1 italic">&ldquo;{c.change_note}&rdquo;</p>
                       )}
                       {c.change_requested_at && (
-                        <p className="text-gray-600 text-xs mt-1">
+                        <p className="text-[var(--tx-5)] text-xs mt-1">
                           Demandé le {new Date(c.change_requested_at).toLocaleDateString('fr-FR')}
                         </p>
                       )}
@@ -79,19 +79,19 @@ export default async function CommitmentsPage() {
 
       {/* ── Tous les engagements actifs ─────────────────────────── */}
       <div>
-        <h2 className="text-white font-semibold mb-3 flex items-center gap-2">
+        <h2 className="text-[var(--tx-1)] font-semibold mb-3 flex items-center gap-2">
           <Users className="w-4 h-4 text-accent" />
           Engagements actifs ({active.length})
         </h2>
         {active.length === 0 ? (
-          <div className="bg-[#14151E] border border-[#252637] rounded-xl p-10 text-center text-gray-500 text-sm">
+          <div className="bg-[var(--bg-card)] border border-[var(--bd)] rounded-xl p-10 text-center text-[var(--tx-4)] text-sm">
             Aucun engagement actif pour l&apos;instant.
           </div>
         ) : (
-          <div className="bg-[#14151E] border border-[#252637] rounded-xl overflow-hidden">
-            <table className="w-full">
+          <div className="bg-[var(--bg-card)] border border-[var(--bd)] rounded-xl overflow-x-auto">
+            <table className="w-full min-w-[640px]">
               <thead>
-                <tr className="text-xs text-gray-500 uppercase border-b border-[#252637]">
+                <tr className="text-xs text-[var(--tx-4)] uppercase border-b border-[var(--bd)]">
                   <th className="px-5 py-3 text-left">Donateur</th>
                   <th className="px-5 py-3 text-left">Pack actuel</th>
                   <th className="px-5 py-3 text-left">Mensualité</th>
@@ -99,23 +99,23 @@ export default async function CommitmentsPage() {
                   <th className="px-5 py-3 text-left">Depuis</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#252637]">
+              <tbody className="divide-y divide-[var(--bd)]">
                 {active.map(c => {
                   const pack    = c.donation_packs as any
                   const profile = (c as any).profiles as any
                   return (
-                    <tr key={c.id} className="hover:bg-[#1E1F2E] transition-colors">
-                      <td className="px-5 py-3 text-gray-200 text-sm">
+                    <tr key={c.id} className="hover:bg-[var(--bg-hover)] transition-colors">
+                      <td className="px-5 py-3 text-[var(--tx-2)] text-sm">
                         {profile?.full_name ?? '—'}
                       </td>
-                      <td className="px-5 py-3 text-gray-300 text-sm">{pack?.name ?? '—'}</td>
+                      <td className="px-5 py-3 text-[var(--tx-2)] text-sm">{pack?.name ?? '—'}</td>
                       <td className="px-5 py-3 text-accent font-semibold text-sm">
                         {formatMAD(Number(pack?.monthly_amount ?? 0))}
                       </td>
-                      <td className="px-5 py-3 text-gray-400 text-sm">
+                      <td className="px-5 py-3 text-[var(--tx-3)] text-sm">
                         {formatMAD(Number(pack?.total_cost ?? 0))}
                       </td>
-                      <td className="px-5 py-3 text-gray-500 text-sm">
+                      <td className="px-5 py-3 text-[var(--tx-4)] text-sm">
                         {new Date(c.created_at).toLocaleDateString('fr-FR')}
                       </td>
                     </tr>

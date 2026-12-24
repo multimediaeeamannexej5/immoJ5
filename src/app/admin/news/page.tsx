@@ -27,7 +27,7 @@ function ToggleBtn({ id, published }: { id: string; published: boolean }) {
         className={`p-2 rounded-lg border text-xs transition-colors ${
           published
             ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20'
-            : 'bg-gray-700/20 border-gray-600/20 text-gray-500 hover:text-white hover:border-gray-500'
+            : 'bg-gray-700/20 border-gray-600/20 text-[var(--tx-4)] hover:text-[var(--tx-1)] hover:border-[var(--bd-strong)]'
         }`}
       >
         {published ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -51,8 +51,8 @@ export default async function AdminNewsPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-8 gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Actualités</h1>
-          <p className="text-gray-400 text-sm mt-1">{posts.length} article{posts.length !== 1 ? 's' : ''} au total</p>
+          <h1 className="text-2xl font-bold text-[var(--tx-1)]">Actualités</h1>
+          <p className="text-[var(--tx-3)] text-sm mt-1">{posts.length} article{posts.length !== 1 ? 's' : ''} au total</p>
         </div>
         <Link
           href="/admin/news/new"
@@ -65,9 +65,9 @@ export default async function AdminNewsPage() {
 
       {/* Empty */}
       {posts.length === 0 && (
-        <div className="bg-[#14151E] border border-[#252637] rounded-2xl p-12 text-center">
-          <Newspaper className="w-10 h-10 text-gray-600 mx-auto mb-3" />
-          <p className="text-gray-400 text-sm">Aucun article pour l&apos;instant.</p>
+        <div className="bg-[var(--bg-card)] border border-[var(--bd)] rounded-2xl p-12 text-center">
+          <Newspaper className="w-10 h-10 text-[var(--tx-5)] mx-auto mb-3" />
+          <p className="text-[var(--tx-3)] text-sm">Aucun article pour l&apos;instant.</p>
           <Link href="/admin/news/new" className="text-accent text-sm hover:underline mt-2 inline-block">
             Créer le premier article →
           </Link>
@@ -80,10 +80,10 @@ export default async function AdminNewsPage() {
           {posts.map(post => (
             <div
               key={post.id}
-              className="bg-[#14151E] border border-[#252637] rounded-xl p-4 flex gap-4 items-start hover:border-[#3a3b52] transition-colors"
+              className="bg-[var(--bg-card)] border border-[var(--bd)] rounded-xl p-4 flex gap-4 items-start hover:border-[var(--bd-strong)] transition-colors"
             >
               {/* Thumb */}
-              <div className="relative w-20 h-14 rounded-lg overflow-hidden bg-[#0A0B10] flex-shrink-0">
+              <div className="relative w-20 h-14 rounded-lg overflow-hidden bg-[var(--bg-base)] flex-shrink-0">
                 {post.cover_image_url ? (
                   <Image
                     src={post.cover_image_url}
@@ -94,7 +94,7 @@ export default async function AdminNewsPage() {
                   />
                 ) : (
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <Newspaper className="w-6 h-6 text-gray-600" />
+                    <Newspaper className="w-6 h-6 text-[var(--tx-5)]" />
                   </div>
                 )}
               </div>
@@ -105,18 +105,18 @@ export default async function AdminNewsPage() {
                   <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${
                     post.is_published
                       ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                      : 'bg-gray-700/20 border-gray-600/20 text-gray-500'
+                      : 'bg-gray-700/20 border-gray-600/20 text-[var(--tx-4)]'
                   }`}>
                     {post.is_published ? 'Publié' : 'Brouillon'}
                   </span>
-                  <span className="text-gray-600 text-xs flex items-center gap-1">
+                  <span className="text-[var(--tx-5)] text-xs flex items-center gap-1">
                     <CalendarDays className="w-3 h-3" />
                     {formatDate(post.published_at ?? post.created_at)}
                   </span>
                 </div>
-                <h3 className="text-white font-semibold text-sm leading-snug truncate">{post.title}</h3>
+                <h3 className="text-[var(--tx-1)] font-semibold text-sm leading-snug truncate">{post.title}</h3>
                 {post.excerpt && (
-                  <p className="text-gray-500 text-xs mt-0.5 line-clamp-1">{post.excerpt}</p>
+                  <p className="text-[var(--tx-4)] text-xs mt-0.5 line-clamp-1">{post.excerpt}</p>
                 )}
               </div>
 
@@ -129,7 +129,7 @@ export default async function AdminNewsPage() {
                   <Link
                     href={`/news/${post.slug}`}
                     target="_blank"
-                    className="p-2 rounded-lg border border-[#252637] text-gray-400 hover:text-white hover:border-[#3a3b52] transition-colors"
+                    className="p-2 rounded-lg border border-[var(--bd)] text-[var(--tx-3)] hover:text-[var(--tx-1)] hover:border-[var(--bd-strong)] transition-colors"
                     title="Voir sur le site"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -140,7 +140,7 @@ export default async function AdminNewsPage() {
                 {/* Edit */}
                 <Link
                   href={`/admin/news/${post.id}/edit`}
-                  className="p-2 rounded-lg border border-[#252637] text-gray-400 hover:text-white hover:border-[#3a3b52] transition-colors"
+                  className="p-2 rounded-lg border border-[var(--bd)] text-[var(--tx-3)] hover:text-[var(--tx-1)] hover:border-[var(--bd-strong)] transition-colors"
                   title="Modifier"
                 >
                   <Pencil className="w-4 h-4" />

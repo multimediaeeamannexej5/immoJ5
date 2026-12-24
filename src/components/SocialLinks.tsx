@@ -24,7 +24,7 @@ export default function SocialLinks({ className = '' }: { className?: string }) 
           target="_blank"
           rel="noopener noreferrer"
           aria-label={s.label}
-          className="w-9 h-9 rounded-full bg-[var(--bg-card)] border border-[var(--bd)] flex items-center justify-center text-[15px] text-[var(--tx-2)] hover:text-accent hover:border-accent/40 transition-colors"
+          className="w-9 h-9 rounded-full bg-[var(--bg-card)] border border-[var(--bd)] flex items-center justify-center text-sm text-[var(--tx-2)] hover:text-accent hover:border-accent/40 transition-colors"
         >
           <FontAwesomeIcon icon={s.icon} />
         </a>

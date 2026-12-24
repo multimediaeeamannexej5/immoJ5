@@ -62,7 +62,7 @@ export default function DonorExportButton({ donors }: { donors: DonorExportRow[]
   return (
     <button
       onClick={download}
-      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#14151E] border border-[#252637] text-gray-300 text-sm hover:text-white hover:border-accent/40 transition-colors">
+      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--bd)] text-[var(--tx-2)] text-sm hover:text-[var(--tx-1)] hover:border-accent/40 transition-colors">
       <Download className="w-4 h-4" />
       Télécharger CSV ({donors.length})
     </button>
