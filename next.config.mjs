@@ -1,5 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Les reçus (jusqu'à 5 Mo) passent par des Server Actions, limitées à 1 Mo par défaut
+  experimental: {
+    serverActions: { bodySizeLimit: '6mb' },
+  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: '**.supabase.co' },

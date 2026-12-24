@@ -1,6 +1,7 @@
 -- ============================================================
--- Migration : validation des dons sans compte
--- Rôles autorisés : super_admin et finance_manager
+-- Migration : dons sans compte + paiements enregistrés par l'équipe
+-- Validation : super_admin et treasurer uniquement
+-- Enregistrement d'un paiement : finance_manager (et super_admin)
 -- ============================================================
 
 -- 1. Colonnes de suivi de la validation
@@ -8,7 +9,8 @@ ALTER TABLE public.anonymous_donations
   ADD COLUMN IF NOT EXISTS validated_by UUID REFERENCES auth.users(id),
   ADD COLUMN IF NOT EXISTS validated_at TIMESTAMPTZ,
   ADD COLUMN IF NOT EXISTS admin_notes  TEXT,
-  ADD COLUMN IF NOT EXISTS updated_at   TIMESTAMPTZ;
+  ADD COLUMN IF NOT EXISTS updated_at   TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS recorded_by  UUID REFERENCES auth.users(id);  -- rempli si saisi par l'équipe
 
 -- 2. Qui peut valider un don sans compte
 CREATE OR REPLACE FUNCTION public.can_validate_anonymous()
@@ -18,7 +20,7 @@ SET search_path = public
 AS $$
   SELECT EXISTS (
     SELECT 1 FROM public.admin_users
-    WHERE id = auth.uid() AND role IN ('super_admin', 'finance_manager')
+    WHERE id = auth.uid() AND role IN ('super_admin', 'treasurer')
   );
 $$;
 
@@ -27,6 +29,14 @@ $$;
 DROP POLICY IF EXISTS "allow_admin_update" ON public.anonymous_donations;
 CREATE POLICY "allow_admin_update"
   ON public.anonymous_donations FOR UPDATE
+  USING (public.can_validate_anonymous())
+  WITH CHECK (public.can_validate_anonymous());
+
+-- 3b. Dons des donateurs inscrits : validation réservée aux mêmes rôles
+--     (avant : tout admin, y compris finance_manager, pouvait modifier)
+DROP POLICY IF EXISTS "donations_admin_update" ON public.donations;
+CREATE POLICY "donations_admin_update"
+  ON public.donations FOR UPDATE
   USING (public.can_validate_anonymous())
   WITH CHECK (public.can_validate_anonymous());
 

@@ -14,8 +14,10 @@ export default async function AdminDonationsPage() {
     ? await supabase.from('admin_users').select('role').eq('id', user.id).single()
     : { data: null }
   const canValidate = adminData?.role !== 'finance_manager'
-  // Dons sans compte : validés par le Super Admin ou le Responsable financier
+  // Validation : Trésorier et Super Admin. Enregistrement : Responsable financier (et Super Admin).
   const canValidateAnonymous =
+    adminData?.role === 'super_admin' || adminData?.role === 'treasurer'
+  const canRecord =
     adminData?.role === 'super_admin' || adminData?.role === 'finance_manager'
 
   /* ── Current month bounds ────────────────────────────────────── */
@@ -49,7 +51,7 @@ export default async function AdminDonationsPage() {
    * ─────────────────────────────────────────────────────────────── */
   const { data: anonymousDonations } = await supabase
     .from('anonymous_donations')
-    .select('id, amount, payment_method, status, proof_url, donor_firstname, donor_name, donor_contact, notes, admin_notes, created_at')
+    .select('id, amount, payment_method, status, proof_url, donor_firstname, donor_name, donor_contact, notes, admin_notes, recorded_by, created_at')
     .order('created_at', { ascending: false })
 
   return (
@@ -62,6 +64,7 @@ export default async function AdminDonationsPage() {
       <AnonymousDonationsSection
         donations={(anonymousDonations ?? []) as AnonymousDonationRow[]}
         canValidate={canValidateAnonymous}
+        canRecord={canRecord}
       />
     </>
   )

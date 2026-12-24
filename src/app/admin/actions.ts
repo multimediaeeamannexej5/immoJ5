@@ -11,7 +11,7 @@ import {
 } from '@/lib/email'
 
 // ─── Guard : vérifie que l'utilisateur est admin ou trésorier ─────────────
-async function requireAdmin(requiredRole?: 'super_admin') {
+async function requireAdmin(requiredRole?: 'super_admin' | 'validator') {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Non authentifié')
@@ -23,14 +23,21 @@ async function requireAdmin(requiredRole?: 'super_admin') {
     .single()
 
   if (!admin) throw new Error('Accès refusé')
-  if (requiredRole && admin.role !== requiredRole) throw new Error('Réservé au Super Admin')
+  if (requiredRole === 'validator') {
+    // Seuls le Trésorier et le Super Admin valident / rejettent les paiements
+    if (admin.role !== 'super_admin' && admin.role !== 'treasurer') {
+      throw new Error('Seuls le Trésorier et le Super Admin peuvent valider les paiements.')
+    }
+  } else if (requiredRole && admin.role !== requiredRole) {
+    throw new Error('Réservé au Super Admin')
+  }
 
   return { user, admin, supabase }
 }
 
 // ─── Valider un don ──────────────────────────────────────────────────────────
 export async function validateDonation(donationId: string, adminNotes?: string) {
-  const { user, supabase } = await requireAdmin()
+  const { user, supabase } = await requireAdmin('validator')
 
   // Récupérer les infos du don + donateur avant mise à jour
   const { data: donation } = await supabase
@@ -117,7 +124,7 @@ export async function validateDonation(donationId: string, adminNotes?: string) 
 
 // ─── Rejeter un don ──────────────────────────────────────────────────────────
 export async function rejectDonation(donationId: string, adminNotes: string) {
-  const { supabase } = await requireAdmin()
+  const { supabase } = await requireAdmin('validator')
 
   // Fetch donor info before update (for email)
   const { data: donation } = await supabase
@@ -163,7 +170,7 @@ export async function rejectDonation(donationId: string, adminNotes: string) {
 
 // ─── Marquer un don comme "en retard" ────────────────────────────────────────
 export async function markDonationOverdue(donationId: string) {
-  const { supabase } = await requireAdmin()
+  const { supabase } = await requireAdmin('validator')
 
   // Fetch donor info before update (for email)
   const { data: donation } = await supabase

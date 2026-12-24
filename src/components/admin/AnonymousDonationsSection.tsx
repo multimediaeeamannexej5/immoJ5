@@ -4,10 +4,10 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   UserX, X, ExternalLink, FileText, ImageOff, Phone, Mail, Info,
-  CheckCircle2, XCircle, Loader2,
+  CheckCircle2, XCircle, Loader2, Plus,
 } from 'lucide-react'
 import { formatMAD, PAYMENT_METHOD_LABELS, STATUS_LABELS, STATUS_COLORS } from '@/lib/utils'
-import { validateAnonymousDonation, rejectAnonymousDonation } from '@/app/admin/anonymousActions'
+import { validateAnonymousDonation, rejectAnonymousDonation, recordPayment } from '@/app/admin/anonymousActions'
 
 export type AnonymousDonationRow = {
   id:              string
@@ -20,6 +20,7 @@ export type AnonymousDonationRow = {
   donor_contact:   string | null
   notes:           string | null
   admin_notes?:    string | null
+  recorded_by?:    string | null
   created_at:      string
 }
 
@@ -37,11 +38,14 @@ function displayName(d: AnonymousDonationRow) {
 export default function AnonymousDonationsSection({
   donations,
   canValidate = false,
+  canRecord   = false,
 }: {
   donations:    AnonymousDonationRow[]
   canValidate?: boolean
+  canRecord?:   boolean
 }) {
-  const [selected, setSelected] = useState<AnonymousDonationRow | null>(null)
+  const [selected,   setSelected]   = useState<AnonymousDonationRow | null>(null)
+  const [recordOpen, setRecordOpen] = useState(false)
 
   return (
     <div className="max-w-4xl mx-auto mt-10">
@@ -49,15 +53,23 @@ export default function AnonymousDonationsSection({
       {/* En-tête */}
       <div className="mb-2 flex items-center gap-2">
         <UserX className="w-5 h-5 text-accent" />
-        <h2 className="text-lg font-bold text-white">Dons sans compte</h2>
+        <h2 className="text-lg font-bold text-white">Dons sans compte et paiements enregistrés</h2>
         <span className="text-gray-500 text-sm">
           ({donations.length})
         </span>
+        {canRecord && (
+          <button onClick={() => setRecordOpen(true)}
+            className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent/10 border border-accent/30 text-accent text-xs font-medium hover:bg-accent/20 transition-colors">
+            <Plus className="w-3.5 h-3.5" /> Enregistrer un paiement
+          </button>
+        )}
       </div>
       <p className="text-gray-500 text-xs mb-4">
         {canValidate
-          ? 'Dons effectués sans création de compte — vérifiez le reçu puis validez ou rejetez.'
-          : 'Dons effectués sans création de compte — affichés pour information (lecture seule).'}
+          ? 'Dons sans compte et paiements saisis par l\'équipe — vérifiez le reçu puis validez ou rejetez.'
+          : canRecord
+            ? 'Vous pouvez enregistrer un paiement reçu avec son reçu. Il sera validé par le Trésorier.'
+            : 'Dons effectués sans création de compte — affichés pour information (lecture seule).'}
       </p>
 
       <div className="bg-[#14151E] border border-[#252637] rounded-2xl overflow-hidden">
@@ -83,6 +95,7 @@ export default function AnonymousDonationsSection({
                     <div className="text-white text-sm font-medium truncate">{displayName(d)}</div>
                     <div className="text-gray-500 text-xs mt-0.5">
                       {PAYMENT_METHOD_LABELS[d.payment_method] ?? d.payment_method}
+                      {d.recorded_by && <span className="ml-1.5 text-accent">· Saisi par l&apos;équipe</span>}
                     </div>
                   </div>
                 </div>
@@ -105,6 +118,8 @@ export default function AnonymousDonationsSection({
           </div>
         )}
       </div>
+
+      {recordOpen && <RecordPaymentModal onClose={() => setRecordOpen(false)} />}
 
       {selected && (
         <AnonymousDonationModal
@@ -316,6 +331,105 @@ function AnonymousDonationModal({
             Fermer
           </button>
         </div>
+      </div>
+    </div>
+  )
+}
+
+/* ═══════════════════════════════════════════════════════════════════ */
+/* Modal — enregistrer un paiement reçu (Responsable financier)          */
+/* Le paiement est créé « en attente » et validé ensuite par le Trésorier */
+/* ═══════════════════════════════════════════════════════════════════ */
+function RecordPaymentModal({ onClose }: { onClose: () => void }) {
+  const router = useRouter()
+  const [loading, setLoading] = useState(false)
+  const [error,   setError]   = useState<string | null>(null)
+  const [done,    setDone]    = useState(false)
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setLoading(true)
+    setError(null)
+    const res = await recordPayment(new FormData(e.currentTarget))
+    setLoading(false)
+    if (res.error) { setError(res.error); return }
+    setDone(true)
+    router.refresh()
+  }
+
+  const field = 'w-full text-sm px-3 py-2 bg-[#0A0B10] border border-[#252637] rounded-xl text-gray-200 placeholder-gray-600 focus:outline-none focus:border-accent'
+  const label = 'block text-gray-500 text-xs mb-1'
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative bg-[#14151E] border border-[#252637] rounded-2xl w-full max-w-md shadow-2xl max-h-[90dvh] flex flex-col">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#252637]">
+          <div>
+            <h2 className="text-white font-bold">Enregistrer un paiement</h2>
+            <p className="text-gray-500 text-xs mt-0.5">Il restera en attente jusqu&apos;à validation par le Trésorier.</p>
+          </div>
+          <button onClick={onClose} className="text-gray-400 hover:text-white p-1 transition-colors">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {done ? (
+          <div className="p-5 space-y-4">
+            <p className="text-emerald-400 text-sm">Paiement enregistré. Il apparaît « En attente » dans la liste.</p>
+            <button onClick={onClose}
+              className="w-full py-2 text-gray-500 hover:text-gray-300 text-sm transition-colors">Fermer</button>
+          </div>
+        ) : (
+          <form onSubmit={onSubmit} className="p-5 space-y-3 overflow-y-auto flex-1">
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className={label}>Montant (MAD) *</label>
+                <input name="amount" type="number" min="1" step="0.01" required className={field} />
+              </div>
+              <div>
+                <label className={label}>Mode de paiement *</label>
+                <select name="method" required defaultValue="" className={field}>
+                  <option value="" disabled>Choisir…</option>
+                  {Object.entries(PAYMENT_METHOD_LABELS).map(([k, v]) => (
+                    <option key={k} value={k}>{v}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className={label}>Prénom du donateur</label>
+                <input name="firstName" className={field} />
+              </div>
+              <div>
+                <label className={label}>Nom du donateur</label>
+                <input name="lastName" className={field} />
+              </div>
+            </div>
+            <div>
+              <label className={label}>Téléphone ou email</label>
+              <input name="contact" className={field} />
+            </div>
+            <div>
+              <label className={label}>Reçu de paiement * (image ou PDF, 5 Mo max)</label>
+              <input name="proof" type="file" required accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"
+                className="w-full text-xs text-gray-400 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-accent/15 file:text-accent" />
+            </div>
+            <div>
+              <label className={label}>Note</label>
+              <textarea name="notes" rows={2} className={`${field} resize-none`} />
+            </div>
+
+            {error && <p className="text-red-400 text-sm">{error}</p>}
+
+            <button type="submit" disabled={loading}
+              className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-accent/15 border border-accent/30 text-accent text-sm font-medium hover:bg-accent/25 disabled:opacity-50 transition-colors">
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+              Enregistrer
+            </button>
+          </form>
+        )}
       </div>
     </div>
   )
