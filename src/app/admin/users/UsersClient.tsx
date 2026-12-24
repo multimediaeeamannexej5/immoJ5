@@ -64,7 +64,7 @@ const TABS = [
 type TabKey = typeof TABS[number]['key']
 
 /* ── Component ───────────────────────────────────────────────────── */
-export default function UsersClient({ rows }: { rows: UserRow[] }) {
+export default function UsersClient({ rows, canDelete = false }: { rows: UserRow[]; canDelete?: boolean }) {
   const [activeTab,    setActiveTab]    = useState<TabKey>('all')
   const [selected,     setSelected]     = useState<UserRow | null>(null)
 
@@ -184,6 +184,7 @@ export default function UsersClient({ rows }: { rows: UserRow[] }) {
       {selected && (
         <DonorDetailModal
           donor={selected}
+          canDelete={canDelete}
           onClose={() => setSelected(null)}
         />
       )}

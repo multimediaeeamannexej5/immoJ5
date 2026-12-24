@@ -491,6 +491,42 @@ export async function sendStaffPackChangeEmail({
   })
 }
 
+/** Prévient un donateur que son compte a été supprimé */
+export async function sendDonorDeletionEmail({
+  toEmail, donorName, reason,
+}: {
+  toEmail:   string
+  donorName: string
+  reason?:   string | null
+}) {
+  const html = emailWrapper(`
+    <h2 style="margin:0 0 8px;color:#0f172a;font-size:22px;">Suppression de votre compte</h2>
+    <p style="margin:0 0 12px;color:#475569;font-size:14px;">Bonjour <strong>${esc(firstNameOf(donorName))}</strong>,</p>
+    <p style="margin:0 0 16px;color:#334155;font-size:15px;line-height:1.6;">
+      Nous vous informons que votre compte donateur sur la plateforme de l'EEAM Annexe J5 a été supprimé
+      par l'équipe d'administration. Vous ne pourrez plus vous connecter avec ce compte.
+    </p>
+    ${reason ? `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 18px;margin-bottom:16px;">
+      <p style="margin:0 0 4px;color:#64748b;font-size:12px;">Motif</p>
+      <p style="margin:0;color:#334155;font-size:14px;">${esc(reason)}</p>
+    </div>` : ''}
+    <p style="margin:0 0 16px;color:#334155;font-size:15px;line-height:1.6;">
+      Les dons déjà effectués restent enregistrés dans la comptabilité du projet.
+      Merci pour votre générosité.
+    </p>
+    <p style="margin:0;color:#94a3b8;font-size:12px;">
+      Pour toute question, contactez-nous à <a href="mailto:${process.env.GMAIL_USER}" style="color:#1A7A8A;">${process.env.GMAIL_USER}</a>
+    </p>
+  `)
+
+  await sendViaGmail({
+    from:    FROM,
+    to:      toEmail,
+    subject: 'Suppression de votre compte — EEAM Annexe J5',
+    html,
+  })
+}
+
 // ── Code de confirmation : réinitialisation des finances (Super Admin) ─────
 export async function sendFinanceResetCodeEmail({
   toEmail,

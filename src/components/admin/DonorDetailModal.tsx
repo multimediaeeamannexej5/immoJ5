@@ -1,6 +1,9 @@
 'use client'
 
-import { X, Phone, MapPin, Building2, Eye, EyeOff, ExternalLink } from 'lucide-react'
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { X, Phone, MapPin, Building2, Eye, EyeOff, ExternalLink, Trash2, AlertTriangle, Loader2 } from 'lucide-react'
+import { deleteDonor } from '@/app/admin/users/actions'
 import { formatMAD, PAYMENT_METHOD_LABELS, STATUS_LABELS, STATUS_COLORS } from '@/lib/utils'
 import type { UserRow } from '@/app/admin/users/UsersClient'
 
@@ -18,11 +21,12 @@ const AFFILIATION_LABELS: Record<string, string> = {
 }
 
 type Props = {
-  donor:   UserRow
-  onClose: () => void
+  donor:      UserRow
+  canDelete?: boolean
+  onClose:    () => void
 }
 
-export default function DonorDetailModal({ donor, onClose }: Props) {
+export default function DonorDetailModal({ donor, canDelete = false, onClose }: Props) {
   const country  = donor.country ? (COUNTRY_LABELS[donor.country] ?? donor.country) : null
   const location = [donor.city, country].filter(Boolean).join(', ')
 
@@ -169,7 +173,90 @@ export default function DonorDetailModal({ donor, onClose }: Props) {
             )}
           </div>
 
+          {canDelete && <DeleteDonorSection donor={donor} onDone={onClose} />}
+
         </div>
+      </div>
+    </div>
+  )
+}
+
+/* ── Suppression du donateur (Super Admin) ─────────────────────────── */
+function DeleteDonorSection({ donor, onDone }: { donor: UserRow; onDone: () => void }) {
+  const router = useRouter()
+  const [open,    setOpen]    = useState(false)
+  const [name,    setName]    = useState('')
+  const [reason,  setReason]  = useState('')
+  const [notify,  setNotify]  = useState(true)
+  const [loading, setLoading] = useState(false)
+  const [error,   setError]   = useState<string | null>(null)
+
+  const expected = (donor.full_name ?? '').trim() || 'SUPPRIMER'
+  const field = 'w-full text-sm px-3 py-2 bg-[#0A0B10] border border-[#252637] rounded-xl text-gray-200 placeholder-gray-600 focus:outline-none focus:border-red-500/60'
+
+  async function submit() {
+    setLoading(true); setError(null)
+    const res = await deleteDonor({ donorId: donor.id, confirmName: name, reason, notify })
+    setLoading(false)
+    if (res.error) { setError(res.error); return }
+    if (notify && !res.emailSent) {
+      alert('Donateur supprimé, mais l’email de notification n’a pas pu être envoyé.')
+    }
+    router.refresh()
+    onDone()
+  }
+
+  if (!open) {
+    return (
+      <div className="pt-4 border-t border-[#252637]">
+        <button onClick={() => setOpen(true)}
+          className="flex items-center gap-2 px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm hover:bg-red-500/20 transition-colors">
+          <Trash2 className="w-4 h-4" /> Supprimer ce donateur
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="pt-4 border-t border-[#252637] space-y-3">
+      <div className="flex items-start gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/30">
+        <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+        <div className="text-sm text-red-200 space-y-1">
+          <p className="font-semibold text-red-300">Suppression définitive</p>
+          <p>Le compte, le profil et l’engagement de {expected || 'ce donateur'} seront supprimés. Il ne pourra plus se connecter.</p>
+          <p>Ses {donor.donationsList.length} paiement(s) restent dans la comptabilité, marqués « Donateur supprimé ».</p>
+        </div>
+      </div>
+
+      <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+        <input type="checkbox" checked={notify} onChange={e => setNotify(e.target.checked)} className="w-4 h-4 accent-red-500" />
+        Prévenir le donateur par email
+      </label>
+
+      <textarea value={reason} onChange={e => setReason(e.target.value)} rows={2}
+        placeholder={notify ? 'Motif (facultatif, inclus dans l’email)' : 'Motif (facultatif)'}
+        className={`${field} resize-none`} />
+
+      <div>
+        <p className="text-gray-500 text-xs mb-1">
+          Pour confirmer, tapez le nom du donateur : <b className="text-gray-300">{expected}</b>
+        </p>
+        <input value={name} onChange={e => setName(e.target.value)} className={field} autoComplete="off" />
+      </div>
+
+      {error && <p className="text-red-400 text-sm">{error}</p>}
+
+      <div className="flex gap-2">
+        <button onClick={() => { setOpen(false); setError(null); setName('') }}
+          className="flex-1 py-2 rounded-xl border border-[#252637] text-gray-400 text-sm hover:text-white">
+          Annuler
+        </button>
+        <button onClick={submit}
+          disabled={loading || name.trim().toLowerCase() !== expected.toLowerCase()}
+          className="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-500 disabled:opacity-40 transition-colors">
+          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+          Supprimer définitivement
+        </button>
       </div>
     </div>
   )
