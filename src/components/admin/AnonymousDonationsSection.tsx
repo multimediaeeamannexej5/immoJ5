@@ -1,10 +1,13 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   UserX, X, ExternalLink, FileText, ImageOff, Phone, Mail, Info,
+  CheckCircle2, XCircle, Loader2,
 } from 'lucide-react'
 import { formatMAD, PAYMENT_METHOD_LABELS, STATUS_LABELS, STATUS_COLORS } from '@/lib/utils'
+import { validateAnonymousDonation, rejectAnonymousDonation } from '@/app/admin/anonymousActions'
 
 export type AnonymousDonationRow = {
   id:              string
@@ -16,6 +19,7 @@ export type AnonymousDonationRow = {
   donor_name:      string | null
   donor_contact:   string | null
   notes:           string | null
+  admin_notes?:    string | null
   created_at:      string
 }
 
@@ -32,8 +36,10 @@ function displayName(d: AnonymousDonationRow) {
 /* ═══════════════════════════════════════════════════════════════════ */
 export default function AnonymousDonationsSection({
   donations,
+  canValidate = false,
 }: {
-  donations: AnonymousDonationRow[]
+  donations:    AnonymousDonationRow[]
+  canValidate?: boolean
 }) {
   const [selected, setSelected] = useState<AnonymousDonationRow | null>(null)
 
@@ -49,7 +55,9 @@ export default function AnonymousDonationsSection({
         </span>
       </div>
       <p className="text-gray-500 text-xs mb-4">
-        Dons effectués sans création de compte — affichés pour information (lecture seule).
+        {canValidate
+          ? 'Dons effectués sans création de compte — vérifiez le reçu puis validez ou rejetez.'
+          : 'Dons effectués sans création de compte — affichés pour information (lecture seule).'}
       </p>
 
       <div className="bg-[#14151E] border border-[#252637] rounded-2xl overflow-hidden">
@@ -99,23 +107,55 @@ export default function AnonymousDonationsSection({
       </div>
 
       {selected && (
-        <AnonymousDonationModal donation={selected} onClose={() => setSelected(null)} />
+        <AnonymousDonationModal
+          donation={selected}
+          canValidate={canValidate}
+          onClose={() => setSelected(null)}
+        />
       )}
     </div>
   )
 }
 
 /* ═══════════════════════════════════════════════════════════════════ */
-/* Modal lecture seule — infos optionnelles + reçu joint                */
+/* Modal — infos optionnelles + reçu joint + validation (si autorisé)   */
 /* ═══════════════════════════════════════════════════════════════════ */
 function AnonymousDonationModal({
   donation,
+  canValidate,
   onClose,
 }: {
-  donation: AnonymousDonationRow
-  onClose:  () => void
+  donation:    AnonymousDonationRow
+  canValidate: boolean
+  onClose:     () => void
 }) {
+  const router = useRouter()
   const [imgFailed, setImgFailed] = useState(false)
+  const [note,      setNote]      = useState(donation.admin_notes ?? '')
+  const [loading,   setLoading]   = useState<'validate' | 'reject' | null>(null)
+  const [done,      setDone]      = useState<'validated' | 'rejected' | null>(null)
+  const [error,     setError]     = useState<string | null>(null)
+
+  function handleClose() {
+    if (done) router.refresh()
+    onClose()
+  }
+
+  async function act(action: 'validate' | 'reject') {
+    setLoading(action)
+    setError(null)
+    try {
+      if (action === 'validate') await validateAnonymousDonation(donation.id, note)
+      else                       await rejectAnonymousDonation(donation.id, note)
+      setDone(action === 'validate' ? 'validated' : 'rejected')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Une erreur est survenue.')
+    } finally {
+      setLoading(null)
+    }
+  }
+
+  const status = done ?? donation.status
 
   // Proxy : masque l'URL Supabase, réservé aux admins authentifiés
   const proxyUrl   = `/api/proof?id=${donation.id}`
@@ -125,7 +165,7 @@ function AnonymousDonationModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={handleClose} />
 
       <div className="relative bg-[#14151E] border border-[#252637] rounded-2xl w-full max-w-md shadow-2xl max-h-[90dvh] flex flex-col">
 
@@ -139,7 +179,7 @@ function AnonymousDonationModal({
               })}
             </p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-white p-1 transition-colors">
+          <button onClick={handleClose} className="text-gray-400 hover:text-white p-1 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -147,8 +187,8 @@ function AnonymousDonationModal({
         <div className="p-5 space-y-4 overflow-y-auto flex-1">
 
           {/* Statut */}
-          <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium border ${STATUS_COLORS[donation.status] ?? ''}`}>
-            {STATUS_LABELS[donation.status] ?? donation.status}
+          <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium border ${STATUS_COLORS[status] ?? ''}`}>
+            {STATUS_LABELS[status] ?? status}
           </span>
 
           {/* Montant + méthode */}
@@ -231,7 +271,47 @@ function AnonymousDonationModal({
             </div>
           )}
 
-          <button onClick={onClose}
+          {/* Actions admin (Super Admin / Responsable financier) */}
+          {canValidate && status !== 'validated' && (
+            <>
+              <textarea
+                value={note}
+                onChange={e => setNote(e.target.value)}
+                placeholder="Note interne (optionnel)..."
+                rows={2}
+                className="w-full text-sm px-3 py-2 bg-[#0A0B10] border border-[#252637] rounded-xl text-gray-300 placeholder-gray-600 focus:outline-none focus:border-accent resize-none"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <button onClick={() => act('validate')} disabled={!!loading}
+                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm font-medium hover:bg-emerald-500/20 disabled:opacity-50 transition-colors">
+                  {loading === 'validate'
+                    ? <Loader2 className="w-4 h-4 animate-spin" />
+                    : <CheckCircle2 className="w-4 h-4" />}
+                  Valider
+                </button>
+                {status !== 'rejected' && (
+                  <button onClick={() => act('reject')} disabled={!!loading}
+                    className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-medium hover:bg-red-500/20 disabled:opacity-50 transition-colors">
+                    {loading === 'reject'
+                      ? <Loader2 className="w-4 h-4 animate-spin" />
+                      : <XCircle className="w-4 h-4" />}
+                    Rejeter
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+
+          {error && (
+            <p className="text-red-400 text-sm">{error}</p>
+          )}
+          {done && (
+            <p className="text-emerald-400 text-sm">
+              {done === 'validated' ? 'Don validé.' : 'Don rejeté.'}
+            </p>
+          )}
+
+          <button onClick={handleClose}
             className="w-full py-2 text-gray-500 hover:text-gray-300 text-sm transition-colors">
             Fermer
           </button>

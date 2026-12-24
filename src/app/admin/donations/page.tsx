@@ -14,6 +14,9 @@ export default async function AdminDonationsPage() {
     ? await supabase.from('admin_users').select('role').eq('id', user.id).single()
     : { data: null }
   const canValidate = adminData?.role !== 'finance_manager'
+  // Dons sans compte : validés par le Super Admin ou le Responsable financier
+  const canValidateAnonymous =
+    adminData?.role === 'super_admin' || adminData?.role === 'finance_manager'
 
   /* ── Current month bounds ────────────────────────────────────── */
   const now          = new Date()
@@ -30,8 +33,12 @@ export default async function AdminDonationsPage() {
     .select('id, amount, type, payment_method, status, proof_url, notes, admin_notes, created_at, profiles(full_name, is_public, affiliation), donation_packs(name)')
     .order('created_at', { ascending: false })
 
+  // Mois en cours + tous les dons encore à traiter (en attente / en retard),
+  // pour qu'aucun paiement ancien ne disparaisse de la liste.
   if (!isFinance) {
-    donationsQuery = donationsQuery.gte('created_at', startOfMonth)
+    donationsQuery = donationsQuery.or(
+      `created_at.gte.${startOfMonth},status.in.(pending,overdue)`
+    )
   }
 
   const { data: donations } = await donationsQuery
@@ -42,7 +49,7 @@ export default async function AdminDonationsPage() {
    * ─────────────────────────────────────────────────────────────── */
   const { data: anonymousDonations } = await supabase
     .from('anonymous_donations')
-    .select('id, amount, payment_method, status, proof_url, donor_firstname, donor_name, donor_contact, notes, created_at')
+    .select('id, amount, payment_method, status, proof_url, donor_firstname, donor_name, donor_contact, notes, admin_notes, created_at')
     .order('created_at', { ascending: false })
 
   return (
@@ -54,6 +61,7 @@ export default async function AdminDonationsPage() {
       />
       <AnonymousDonationsSection
         donations={(anonymousDonations ?? []) as AnonymousDonationRow[]}
+        canValidate={canValidateAnonymous}
       />
     </>
   )
